@@ -134,16 +134,16 @@
     return `<div class="mr-bill-grid">
       <div class="card card-pad"><div class="section-title" style="margin-bottom:10px"><h2 style="font-size:16px">Plan</h2>${statusDot(m.status)}</div>
         <div class="mr-plan"><span class="mr-plan-t">${esc(m.plan)}</span><span class="mr-plan-p">${money(c.price)}/${per} · ${esc(m.billing)}</span></div>
-        <div class="mr-kv"><span>Next payment</span><span>${esc(m.next || '—')}</span></div>
+        ${m.status === 'Cancelling' ? `<div class="mr-kv mr-ends"><span>Membership ends</span><span>${esc(m.next || '—')} · no further charges</span></div>` : `<div class="mr-kv"><span>Next payment</span><span>${esc(m.next || '—')}</span></div>`}
         <div class="mr-kv"><span>Escalations</span><span>${m.plan === 'VIP' ? 'Unlimited' : `${m.used || 0} used of ${allot}`}${c.extraEsc ? ` · ${c.extraEsc} extra bought` : ''}</span></div>
         <div class="mr-kv"><span>Member since</span><span>${esc(m.joined || '—')}</span></div>
         <div class="mr-bill-acts">
           <button class="btn btn-outline btn-sm" data-mr-bill="plan">Change plan</button>
           <button class="btn btn-outline btn-sm" data-mr-bill="period">Switch to ${m.billing === 'Annual' ? 'monthly' : 'annual'}</button>
           <button class="btn btn-outline btn-sm" data-mr-bill="coupon">Apply a coupon</button>
-          <button class="btn btn-outline btn-sm" data-mr-bill="${m.status === 'Paused' ? 'resume' : 'pause'}">${m.status === 'Paused' ? 'Resume' : 'Pause'}</button>
+          ${m.status === 'Cancelling' ? '<button class="btn btn-primary btn-sm" data-mr-bill="uncancel">Resume membership</button>' : `<button class="btn btn-outline btn-sm" data-mr-bill="${m.status === 'Paused' ? 'resume' : 'pause'}">${m.status === 'Paused' ? 'Resume' : 'Pause'}</button>`}
           <button class="btn btn-outline btn-sm" data-mr-bill="grant">Grant an escalation</button>
-          ${m.status === 'Canceled' ? '' : '<button class="btn btn-outline btn-sm mr-danger" data-mr-bill="cancel">Cancel membership</button>'}
+          ${m.status === 'Canceled' ? '' : `<button class="btn btn-outline btn-sm mr-danger" data-mr-bill="cancel">${m.status === 'Cancelling' ? 'Cancel right away' : 'Cancel membership'}</button>`}
         </div></div>
       <div class="card card-pad"><div class="section-title" style="margin-bottom:10px"><h2 style="font-size:16px">Payment method</h2></div>
         <div class="mr-card">${svg(ICO.billing)}<div><div class="t-strong">${esc(c.card.brand)} ending ${esc(c.card.last4)}</div><div class="t-sub">Expires ${esc(c.card.exp)}</div></div></div>
@@ -174,7 +174,8 @@
       pause: { t: 'Pause membership', s: 'No charges while paused; portal access pauses too.', b: radio('mb-pause', [['1', '1 month'], ['2', '2 months'], ['3', '3 months']], '1'), go: 'Pause' },
       resume: { t: 'Resume membership', s: `Billing restarts today at ${money(c.price)}/${per === 'Annual' ? 'yr' : 'mo'} and access comes back right away.`, b: '', go: 'Resume' },
       grant: { t: 'Grant an escalation', s: 'Adds 1 complimentary escalation to this month — no charge.', b: '', go: 'Grant' },
-      cancel: { t: 'Cancel membership', s: 'Recorded in the Subscriptions report with the reason.', b: radio('mb-when', [['end', 'At the end of the paid period', `Keeps access until ${m.next || 'renewal'}; shows "Cancelling" with Resume`], ['now', 'Right away', 'Access ends today; no refund unless you issue one']], 'end')
+      uncancel: { t: 'Resume membership', s: `Takes back the cancellation. ${c.name.split(' ')[0]} keeps ${esc(m.plan)} and renews on ${esc(m.next || 'the renewal date')} at ${money(c.price)}/${per === 'Annual' ? 'yr' : 'mo'}.`, b: '', go: 'Resume membership' },
+      cancel: { t: m.status === 'Cancelling' ? 'Cancel right away' : 'Cancel membership', s: m.status === 'Cancelling' ? `Already set to end ${m.next || 'at renewal'}. This ends access today instead.` : 'Recorded in the Subscriptions report with the reason.', b: (m.status === 'Cancelling' ? radio('mb-when', [['now', 'Right away', 'Access ends today; no refund unless you issue one']], 'now') : radio('mb-when', [['end', 'At the end of the paid period', `Keeps access until ${m.next || 'renewal'}; shows "Cancelling · ends ${m.next || 'at renewal'}" with Resume`], ['now', 'Right away', 'Access ends today; no refund unless you issue one']], 'end'))
         + `<div class="field" style="margin-top:12px"><label>Reason</label><select class="select" id="mb-reason">${(window.CANCEL_REASONS || []).map((r) => `<option>${esc(r.label || r)}</option>`).join('')}</select></div>`, go: 'Cancel membership', danger: true },
       cardlink: { t: 'Send card-update link', s: `Emails ${c.email} a secure Stripe link to update their card. It expires in 24 hours.`, b: '', go: 'Send link' },
       retry: { t: 'Retry payment', s: `Charges ${money(c.price)} to ${c.card.brand} ending ${c.card.last4} now.`, b: '', go: 'Retry now' },
@@ -195,7 +196,8 @@
     if (kind === 'pause') { const n = val('mb-pause'); m.status = 'Paused'; X.billing(c, `Paused for ${n} month${n === '1' ? '' : 's'}`); msg = `Paused ${c.name}'s membership for ${n} month${n === '1' ? '' : 's'}.`; }
     if (kind === 'resume') { m.status = 'Active'; X.billing(c, 'Membership resumed'); msg = `Resumed ${c.name}'s membership.`; }
     if (kind === 'grant') { m.used = Math.max(0, (m.used || 0) - 1); X.billing(c, 'Granted 1 complimentary escalation'); msg = `Granted ${c.name} 1 complimentary escalation.`; }
-    if (kind === 'cancel') { const now = val('mb-when') === 'now'; const r = $('mb-reason').value; m.status = now ? 'Canceled' : m.status; X.billing(c, now ? 'Membership canceled' : 'Set to cancel at the end of the paid period', `Reason: ${r}`); msg = now ? `Canceled ${c.name}'s membership.` : `${c.name}'s membership will cancel at the end of the paid period.`; }
+    if (kind === 'cancel') { const now = val('mb-when') === 'now'; const r = $('mb-reason').value; const ends = m.next; m.status = now ? 'Canceled' : 'Cancelling'; if (now) m.next = '—'; X.billing(c, now ? 'Membership canceled' : `Set to cancel — ends ${ends || 'at renewal'}`, `Reason: ${r}`); msg = now ? `Canceled ${c.name}'s membership.` : `${c.name}'s membership ends ${ends || 'at renewal'}. Shows as Cancelling until then.`; }
+    if (kind === 'uncancel') { m.status = 'Active'; X.billing(c, `Cancellation taken back — renews ${m.next || 'at renewal'}`); msg = `Resumed ${c.name}'s membership. It renews ${m.next || 'at renewal'}.`; }
     if (kind === 'cardlink') { X.billing(c, 'Sent card-update link'); msg = `Sent ${c.name} a secure card-update link.`; }
     if (kind === 'retry') { const f = c.invoices.find((i) => i.status === 'Failed'); if (f) f.status = 'Paid'; m.status = 'Active'; X.billing(c, `Retried payment — ${money(c.price)} paid`); msg = `Payment of ${money(c.price)} went through for ${c.name}.`; }
     if (kind === 'refund') {
@@ -203,7 +205,7 @@
       if (!(amt > 0 && amt <= cfg.max + 0.001)) { showToast(`Enter an amount up to ${money(cfg.max)}.`); return; }
       i.refunded += amt; if (i.refunded >= i.amount) i.status = 'Refunded'; X.billing(c, `Refunded ${money(amt)} of ${i.id}`); msg = `Refunded ${money(amt)} to ${c.name}.`;
     }
-    pending = null; closeModals(); render(); showToast(msg);
+    pending = null; closeModals(); render(); if (typeof renderMembers === 'function') renderMembers(); showToast(msg);
   }
 
   /* ---------- events ---------- */

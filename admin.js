@@ -286,9 +286,9 @@ const subscriptions = [
   { member:"Priya Nair", email:"priya@nairhomeloans.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Past due", next:"Jun 19, 2026" },
   { member:"Tom Becker", email:"tom@beckerfinancial.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Past due", next:"Jun 17, 2026" },
   { member:"Alicia Gomez", email:"alicia.gomez@lendwell.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", status:"Active", next:"Jun 14, 2027" },
-  { member:"Sam Whitfield", email:"sam@whitfieldmortgage.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Active", next:"Jun 11, 2027" },
+  { member:"Sam Whitfield", email:"sam@whitfieldmortgage.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Cancelling", next:"Jun 11, 2027" },
   { member:"Janet Park", email:"jpark@parklending.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Active", next:"Jul 9, 2026" },
-  { member:"Carlos Diaz", email:"carlos@diazcapital.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Active", next:"Jul 5, 2026" },
+  { member:"Carlos Diaz", email:"carlos@diazcapital.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Cancelling", next:"Jul 5, 2026" },
   { member:"Beth Coleman", email:"beth@colemanloans.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Canceled", next:"—" },
   { member:"Ahmed Sayed", email:"ahmed@sayedhomeloans.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", status:"Active", next:"May 28, 2027" },
   { member:"Rachel Stone", email:"rachel@stonemortgage.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Past due", next:"May 24, 2026" },
@@ -296,7 +296,9 @@ const subscriptions = [
   { member:"Tina Alvarez", email:"tina@alvarezhomeloans.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Trialing", next:"Trial ends Jul 5", role:"Loan Officer", state:"FL", licensed:["FL"], joined:"Jun 24, 2026" },
 ];
 /* Billing (synced from Stripe) is shown on the Members list — merge it onto each member:
-   status (Active / Past due / Trialing / Canceled), amount, and next billing date. */
+   status (Active / Past due / Trialing / Cancelling / Canceled), amount, and next billing date.
+   Cancelling = set to cancel at the end of the paid period (Stripe cancel_at_period_end):
+   still has access; `next` is the date the membership ends, and nothing more is charged. */
 subscriptions.slice().reverse().forEach(s => {
   const m = members.find(x => x.email === s.email);
   if (m) Object.assign(m, { status:s.status, amount:s.amount, next:s.next });
@@ -353,7 +355,7 @@ const statusPill = (s) => {
     New:"badge-pink", Received:"badge-pink", "In progress":"badge-amber", Responded:"badge-cyan", Resolved:"badge-green", Delivered:"badge-navy",
     Confirmed:"badge-green", "Not claimed":"badge-amber",
     "In review":"badge-amber", "Lender responded":"badge-cyan", Sent:"badge-cyan", Connected:"badge-green",
-    "Past due":"badge-red", Trialing:"badge-cyan", Canceled:"badge-navy",
+    "Past due":"badge-red", Trialing:"badge-cyan", Cancelling:"badge-amber", Canceled:"badge-navy",
     "Contact captured":"badge-cyan", "Checkout started":"badge-amber", "Payment failed":"badge-red" };
   return `<span class="badge ${map[s]||'badge-navy'}">${s}</span>`;
 };
@@ -377,6 +379,8 @@ function renderMembers(){
     (plan==='all' || m.plan===plan) && (status==='all' || m.status===status) &&
     (role==='all' || m.role===role) && (state==='all' || m.state===state) &&
     (lic==='all' || m.licensed.includes(lic)) && (billing==='all' || m.billing===billing));
+  // Set to cancel: soonest end date first
+  if(status==='Cancelling') rows.sort((a,b) => (Date.parse(a.next)||0) - (Date.parse(b.next)||0));
   $('members-tbody').innerHTML = rows.map((m,i) => {
     const idx = members.indexOf(m);
     return `<tr>
@@ -386,7 +390,7 @@ function renderMembers(){
         : `<div class="t-sub" style="margin-top:3px">${m.billing}</div><div class="t-sub">${m.amount || '—'}</div>`}</td>
       <td class="rq-ref">${m.nmls || '—'}</td>
       <td><div class="lic-tags">${(m.licensed||[]).map(s=>`<span class="tag">${s}</span>`).join('') || '<span class="t-sub" style="display:inline">—</span>'}</div></td>
-      <td>${subDot(m.status)}${m.org ? `<div class="t-sub" style="margin-top:3px">Billed to ${m.membership==='Group' ? 'the buyer' : m.org}</div>` : m.next && m.next!=='—' ? `<div class="t-sub" style="margin-top:3px">${/^Trial/.test(m.next) ? m.next : 'Next: ' + m.next}</div>` : ''}</td>
+      <td>${subDot(m.status)}${m.org ? `<div class="t-sub" style="margin-top:3px">Billed to ${m.membership==='Group' ? 'the buyer' : m.org}</div>` : m.status==='Cancelling' ? `<div class="t-sub t-nowrap mem-ends" style="margin-top:3px">Ends ${m.next}</div>` : m.next && m.next!=='—' ? `<div class="t-sub" style="margin-top:3px">${/^Trial/.test(m.next) ? m.next : 'Next: ' + m.next}</div>` : ''}</td>
       <td style="white-space:nowrap">${m.joined}</td>
       <td class="t-right"><div class="row-actions stack">${m.status==='Past due' ? `<button class="link-act" data-toast="Sent payment-update link to ${m.name}.">Send payment link</button>` : ''}<button class="link-act" data-edit="member:${idx}">Open</button></div></td>
     </tr>`;

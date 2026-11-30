@@ -28,7 +28,7 @@
   const inboxNav = document.querySelector('#sidebar .nav-item[data-nav="inbox"]');
   inboxNav.insertAdjacentHTML('afterend', `<button class="nav-item" data-nav="bulk-send">${svg(ICO.send)} Bulk send</button>`);
 
-  const TIERS = ['Premium', 'Elite', 'VIP'], STATUSES = ['Active', 'Trialing', 'Past due', 'Paused', 'Canceled'];
+  const TIERS = ['Premium', 'Elite', 'VIP'], STATUSES = ['Active', 'Trialing', 'Past due', 'Cancelling', 'Paused', 'Canceled'];
   const ROLES = ['Broker Owner', 'Loan Officer', 'Loan Officer Assistant', 'Processor'];
   const TAGS = ['fuse-2026-attendee', 'webinar-registrant', 'wmn-member', 'newsletter', 'mortgage-mornings'];
   const TEMPLATES = {
@@ -41,7 +41,7 @@
   };
   // Made-up list sizes shaped like the real ones.
   const LEAD_N = { New: 142, Hot: 24, Warm: 66, Cold: 418, Contacted: 87, 'Abandoned Cart': 38 };
-  const STATUS_SHARE = { Active: 0.86, Trialing: 0.03, 'Past due': 0.05, Paused: 0.02, Canceled: 0.04 };
+  const STATUS_SHARE = { Active: 0.85, Trialing: 0.03, 'Past due': 0.05, Cancelling: 0.01, Paused: 0.02, Canceled: 0.04 };
   const share = (field, vals, all) => (vals.length === 0 || vals.length === all.length ? 1 : (() => {
     const pool = members.filter((m) => !m.synced); const hit = pool.filter((m) => vals.includes(m[field])).length; return pool.length ? hit / pool.length : 1; })());
 

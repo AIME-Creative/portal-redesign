@@ -145,7 +145,7 @@
     <h2 class="sc-h">Risk ahead</h2>
     <div class="sc-nums sc-nums-3">
       ${num('pastdue', '37', 'Past due now', '$17,940 in annual dues')}
-      ${num('cancel', '31', 'Set to cancel at renewal', '$15,220 in annual dues')}
+      <button type="button" class="sc-num sc-num-link" data-sc-cancelling title="See who is set to cancel and when"><span class="sc-num-l">Set to cancel at renewal</span><span class="sc-num-v">31</span><span class="sc-num-s">$15,220 in annual dues</span><span class="sc-num-go">See who and when →</span></button>
       ${num('enterprise', '3,500', 'Company-paid enterprise seats', 'Upgrade pool, not counted as paying members')}
     </div>
     <div class="sc-two">
@@ -179,4 +179,12 @@
     </div>
   </section>`);
 
+  // "Set to cancel" opens the Members list filtered to Cancelling, soonest end date first.
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-sc-cancelling]')) return;
+    ['member-search'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+    ['member-plan', 'member-role', 'member-state', 'member-licensed', 'member-billing', 'member-mship'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+    document.getElementById('member-status').value = 'Cancelling';
+    renderMembers(); navigate('members');
+  });
 })();

@@ -31,7 +31,7 @@
     { sec: 1, page: 'dashboard', target: () => [document.querySelector('#view-dashboard .dash-day'), $('dash-quick').closest('.dash-ql')], mTarget: () => document.querySelector('#view-dashboard .dash-day'), title: 'Your day and quick links',
       body: '<strong>Your day</strong>: unread messages, follow-ups due today, and new leads this week — for the people you own. <strong>Quick links</strong> start a new resource, event, lender, or vendor in one click. Click a new member below to open their record.' },
     { sec: 1, page: 'scorecard', target: () => document.querySelector('#view-scorecard .sc-nums'), title: 'The membership scorecard',
-      body: 'Membership health in one place — paying members, dues, retention, sign-ups and where they come from, who\'s renewing or at risk, FUSE, and engagement. It updates each time you open it.' },
+      body: 'Membership health in one place — paying members, dues, retention, sign-ups and where they come from, who\'s renewing or at risk, FUSE, and engagement. Click <strong>Set to cancel at renewal</strong> to see who and when. It updates each time you open it.' },
 
     // ---- chapter: working the request queue ----
     { sec: 2, page: 'dashboard', target: '#sidebar .nav-item[data-nav="requests"]', mTarget: '.menu-btn', title: 'Requests — your work queue',
@@ -54,7 +54,7 @@
       body: '<strong>Send reply</strong> sets the ticket to Responded and notifies the member; <strong>Send &amp; resolve</strong> closes it. If they reply, it moves back to In progress.' },
 
     { sec: 3, page: 'members', target: '#view-members .toolbar', title: 'Members',
-      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, canceled), amount, and next payment. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. Click a row to open their record.' },
+      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, cancelling, canceled), amount, and next payment. <strong>Cancelling</strong> members show the date their membership ends — filter to them to see who\'s leaving, soonest first. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. Click a row to open their record.' },
     { sec: 3, page: 'member-record', open: () => window.AmpCRM && AmpCRM.openRecord('priya@nairhomeloans.com', { from: 'members' }),
       target: () => [document.querySelector('#mr-root .mr-head'), document.querySelector('#mr-root .mr-tabs')],
       mTarget: () => document.querySelector('#mr-root .mr-actions'), title: 'The member record',
@@ -72,7 +72,7 @@
     { sec: 4, page: 'members', target: navItems('coupons'), mTarget: '.menu-btn', title: 'Billing',
       body: 'Coupons, synced with Stripe. Each member\'s subscription and card are on their record under <strong>Membership &amp; billing</strong>. Abandoned sign-ups are in Leads → Abandoned Cart.' },
     { sec: 5, page: 'inbox', target: () => document.querySelector('#view-inbox .ib-list-col'), title: 'Inbox',
-      body: 'Every email and text with members and leads, sent and received through GHL. <strong>Mine</strong> shows your contacts; <strong>All</strong> shows the team\'s — anyone can reply when someone\'s out. Reply by email or text, use a saved reply, call, or mark it done.' },
+      body: 'Every email and text with members and leads, sent and received through GHL. <strong>Mine</strong> shows your contacts; <strong>All</strong> shows the team\'s — anyone can reply when someone\'s out. Emails show as email cards and texts as chat bubbles. Reply by email or text, call, or mark it done.' },
     { sec: 5, page: 'bulk-send', target: () => document.querySelector('#view-bulk-send .bs-side'), mTarget: () => $('bs-summary'), title: 'Bulk send',
       body: 'One email or text to many members or leads. Pick the audience by tier, status, role, state, lead stage, or GHL tag — it shows how many will get it and who\'s left out. Preview, send a test, then send now or schedule.' },
     { sec: 5, page: 'notifications', target: '#view-notifications .composer-grid', mTarget: () => [$('notif-title').closest('.field'), $('notif-message').closest('.field')], title: 'Notify members',

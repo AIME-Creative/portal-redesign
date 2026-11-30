@@ -7,8 +7,7 @@
    (e.g. covering for someone out of office). Replies go out as the
    person who wrote them; the owner only changes if someone changes it.
    Filters: Mine / All, Unread, Email, Text, Members, Leads, search.
-   A conversation shows the thread, a reply box (Email / Text, saved
-   replies), and the person's details with Call / Log a call / Open
+   A conversation shows the thread, a reply box (Email / Text), and the person's details with Call / Log a call / Open
    record / Mark done. Done clears it; a new reply brings it back.
    Support tickets stay in Requests.
    Uses AmpCRM (admin-crm-store.js) and admin.js globals: navigate,

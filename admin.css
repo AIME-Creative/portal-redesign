@@ -130,6 +130,8 @@ table.adm tbody tr:hover td { background:#fafbfe; }
 .dot-pastdue::before { background:var(--red); }
 .dot-trialing::before { background:var(--cyan); }
 .dot-canceled::before { background:var(--muted); }
+.dot-cancelling::before { background:var(--amber, #f59e0b); }
+.mem-ends { color:#b45309; font-weight:600; }
 
 /* Column charts (CSS-only) */
 
@@ -405,6 +407,9 @@ table.pr-ov tfoot .pr-total td { font-weight:800; background:var(--surface-alt, 
 .sc-num-l { font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.35; }
 .sc-num-v { font-size:28px; font-weight:800; color:var(--ink); line-height:1.1; }
 .sc-num-s { font-size:12.5px; color:var(--muted); }
+.sc-num-link { font:inherit; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.sc-num-link:hover, .sc-num-link:focus-visible { border-color:var(--cyan); box-shadow:0 4px 14px rgba(2,22,73,.08); }
+.sc-num-go { font-size:12.5px; font-weight:700; color:var(--pink); margin-top:2px; }
 .sc-two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-bottom:18px; }
 .sc-three { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-bottom:18px; }
 .sc-card { min-width:0; }

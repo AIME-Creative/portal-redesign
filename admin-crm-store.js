@@ -144,6 +144,8 @@
   const msg = (key, dir, channel, hrs, body, extra) => { const c = byKey[key]; if (!c) return; c.messages.push(Object.assign({ dir, channel, at: ago(hrs), body, by: dir === 'out' ? c.owner : c.name, status: 'Delivered' }, extra || {})); };
   msg('maria.chen@brightpathmtg.com', 'out', 'email', 50, 'Hi Maria — welcome to VIP! Your Ascent onboarding call is booked for Thursday at 2 PM ET. Anything you want us to cover?', { subject: 'Welcome to AIME VIP' });
   msg('maria.chen@brightpathmtg.com', 'in', 'email', 30, 'Thanks! Could we cover how to add my two LOs to our group membership?', { subject: 'Re: Welcome to AIME VIP' });
+  msg('maria.chen@brightpathmtg.com', 'out', 'sms', 26, 'Hi Maria, yes — we\'ll walk through adding your LOs on Thursday\'s call. See you then!');
+  msg('maria.chen@brightpathmtg.com', 'in', 'sms', 25, 'Perfect, thank you!');
   msg('priya@nairhomeloans.com', 'out', 'sms', 20, 'Hi Priya, this is the AIME membership team. Your June payment didn\'t go through — I just emailed you a secure link to update your card.');
   msg('priya@nairhomeloans.com', 'in', 'sms', 3, 'Got it, updating it now. Thanks for the heads up!', { unread: true });
   msg('tom@beckerfinancial.com', 'out', 'email', 72, 'Hi Tom — just checking in since your membership is paused. Want me to turn it back on before Fuse?', { subject: 'Your AIME membership' });
@@ -249,19 +251,27 @@
   };
   api.svg = svg; api.ICO = ICO;
 
-  api.threadHtml = (c) => (c.messages.length ? c.messages.slice().sort((a, b) => a.at - b.at).map((m) => `
+  // Emails render as email cards (from / to, subject, body); texts as chat bubbles.
+  api.threadHtml = (c) => (c.messages.length ? c.messages.slice().sort((a, b) => a.at - b.at).map((m) => {
+    const who = esc(m.dir === 'in' ? c.name : m.by), st = m.dir === 'out' && m.status ? ` · <span class="crm-msg-st">${esc(m.status)}</span>` : '';
+    if (m.channel === 'email') return `
+      <div class="crm-mail ${m.dir}">
+        <div class="crm-mail-head"><span class="crm-mail-ico">${svg(ICO.email)}</span>
+          <div class="crm-mail-who"><div><strong>${who}</strong> <span class="crm-mail-addr">${m.dir === 'in' ? `&lt;${esc(c.email)}&gt;` : ''}</span></div>
+            <div class="crm-mail-to">to ${m.dir === 'in' ? 'AIME membership team' : `${esc(c.name)} &lt;${esc(c.email)}&gt;`}</div></div>
+          <span class="crm-mail-when">${fmtStamp(m.at)}</span></div>
+        <div class="crm-mail-subj">${esc(m.subject || '(no subject)')}</div>
+        <div class="crm-mail-body">${esc(m.body)}</div>
+        ${st ? `<div class="crm-mail-foot">Email${st}</div>` : ''}
+      </div>`;
+    return `
       <div class="crm-msg ${m.dir}">
-        <div class="crm-msg-meta">${svg(ICO[m.channel])} ${m.channel === 'sms' ? 'Text' : 'Email'} · ${esc(m.dir === 'in' ? c.name : m.by)} · ${fmtStamp(m.at)}${m.dir === 'out' ? ` · <span class="crm-msg-st">${m.status}</span>` : ''}</div>
-        <div class="crm-msg-bubble">${m.subject ? `<div class="crm-msg-subj">${esc(m.subject)}</div>` : ''}${esc(m.body)}</div>
-      </div>`).join('')
+        <div class="crm-msg-bubble">${esc(m.body)}</div>
+        <div class="crm-msg-meta">${svg(ICO.sms)} Text · ${who} · ${fmtStamp(m.at)}${st}</div>
+      </div>`;
+  }).join('')
     : '<div class="crm-empty">No messages yet. Send the first email or text below.</div>');
 
-  const SAVED = [
-    ['Card update link', 'Hi {first}, here\'s a secure link to update the card on your AIME membership. It only takes a minute.'],
-    ['Renewal reminder', 'Hi {first}, your {plan} membership renews soon. Reply here if you have any questions before then.'],
-    ['Thanks for joining', 'Hi {first}, welcome to AIME! I\'m your point of contact on the membership team — reply anytime.'],
-    ['Escalation help', 'Hi {first}, you can send an escalation from the portal home page — I\'m here if you need a hand.'],
-  ];
   api.composerHtml = (c, channel) => `
     <div class="crm-composer" data-crm-composer="${esc(c.key)}">
       <div class="crm-comp-top">
@@ -269,7 +279,6 @@
           <button type="button" class="${channel !== 'sms' ? 'on' : ''}" data-crm-chan="email">${svg(ICO.email)} Email</button>
           <button type="button" class="${channel === 'sms' ? 'on' : ''}" data-crm-chan="sms">${svg(ICO.sms)} Text</button>
         </div>
-        <select class="select crm-saved" data-crm-saved><option value="">Saved replies…</option>${SAVED.map(([t], i) => `<option value="${i}">${t}</option>`).join('')}</select>
       </div>
       <div class="crm-to">To: ${channel === 'sms' ? esc(c.phone) : esc(c.email)}</div>
       <input class="input crm-subj" placeholder="Subject" value="${esc((c.messages.filter((m) => m.channel === 'email').slice(-1)[0] || {}).subject ? `Re: ${(c.messages.filter((m) => m.channel === 'email').slice(-1)[0].subject || '').replace(/^Re: /, '')}` : '')}" ${channel === 'sms' ? 'hidden' : ''}>
@@ -277,7 +286,6 @@
       <div class="crm-comp-foot"><span class="crm-count"></span><span class="crm-via">Sent through GHL as ${esc(me)}</span>
         <button type="button" class="btn btn-primary btn-sm" data-crm-send>${svg(ICO.send, 'width:15px;height:15px')} Send</button></div>
     </div>`;
-  const fill = (c, t) => t.replace('{first}', c.name.split(' ')[0]).replace('{plan}', tierOf(c) || 'AIME');
   function countFor(box) {
     const sms = box.querySelector('[data-crm-chan="sms"]').classList.contains('on'), n = box.querySelector('.crm-body').value.length;
     box.querySelector('.crm-count').textContent = sms ? `${n}/160 · ${Math.max(1, Math.ceil(n / 160))} text${n > 160 ? 's' : ''}` : '';
@@ -300,11 +308,6 @@
       api.send(c, sms ? 'sms' : 'email', subj, body);
       showToast(`${sms ? 'Text' : 'Email'} sent to ${c.name} through GHL.`); return;
     }
-  });
-  document.addEventListener('change', (e) => {
-    const s = e.target.closest('[data-crm-saved]'); if (!s || s.value === '') return;
-    const box = s.closest('[data-crm-composer]'), c = api.get(box.dataset.crmComposer);
-    box.querySelector('.crm-body').value = fill(c, SAVED[+s.value][1]); s.value = ''; countFor(box);
   });
   document.addEventListener('input', (e) => { const b = e.target.closest('.crm-body'); if (b) countFor(b.closest('[data-crm-composer]')); });
 
