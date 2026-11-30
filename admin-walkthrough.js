@@ -28,8 +28,8 @@
       mBody: 'Tap the menu for every admin section — Overview, Members, Billing, Communications, Content, Access, and Events.' },
     { sec: 1, page: 'dashboard', target: '#view-dashboard .stat-row.admin5', title: 'The dashboard',
       body: 'Your day-to-day view: paying members, pending requests, partners, and registrations. Click any tile to jump there. Membership numbers and trends live on the Scorecard.' },
-    { sec: 1, page: 'dashboard', target: () => [$('dash-quick').closest('.dash-ql'), $('dash-members').closest('.card')], mTarget: () => $('dash-quick').closest('.dash-ql'), title: 'New members and quick links',
-      body: 'Click a new member to open their record. <strong>Quick links</strong> start a new resource, event, lender, or vendor in one click — the link under each opens the full list.' },
+    { sec: 1, page: 'dashboard', target: () => [document.querySelector('#view-dashboard .dash-day'), $('dash-quick').closest('.dash-ql')], mTarget: () => document.querySelector('#view-dashboard .dash-day'), title: 'Your day and quick links',
+      body: '<strong>Your day</strong>: unread messages, follow-ups due today, and new leads this week — for the people you own. <strong>Quick links</strong> start a new resource, event, lender, vendor, or bulk send in one click. Click a new member below to open their record.' },
     { sec: 1, page: 'scorecard', target: () => document.querySelector('#view-scorecard .sc-nums'), title: 'The membership scorecard',
       body: 'Membership health in one place — paying members, dues, retention, sign-ups and where they come from, who\'s renewing or at risk, FUSE, and engagement. It updates each time you open it.' },
 
@@ -54,14 +54,25 @@
       body: '<strong>Send reply</strong> sets the ticket to Responded and notifies the member; <strong>Send &amp; resolve</strong> closes it. If they reply, it moves back to In progress.' },
 
     { sec: 3, page: 'members', target: '#view-members .toolbar', title: 'Members',
-      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, canceled), amount, and next payment. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. <strong>Manage</strong> opens their role, plan, billing, and escalation allowance.' },
+      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, canceled), amount, and next payment. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. <strong>Open</strong> shows their record.' },
+    { sec: 3, page: 'member-record', open: () => window.AmpCRM && AmpCRM.openRecord('priya@nairhomeloans.com', { from: 'members' }),
+      target: () => [document.querySelector('#mr-root .mr-head'), document.querySelector('#mr-root .mr-tabs')],
+      mTarget: () => document.querySelector('#mr-root .mr-actions'), title: 'The member record',
+      body: 'Everything about a person on one page: <strong>Email</strong>, <strong>Text</strong>, <strong>Call</strong>, and <strong>Log a call</strong> right here; their owner on the team; and tabs for the <strong>Activity</strong> timeline, messages, requests, <strong>Membership &amp; billing</strong> (plan, card, invoices — change plan, pause, refund, cancel, send a card-update link), profile, and notes.',
+      mBody: 'Everything about a person on one page: Email, Text, Call, and Log a call; their owner; and tabs for activity, messages, requests, billing, profile, and notes.' },
+    { sec: 3, page: 'leads', target: () => [document.querySelector('#view-leads .ld-toolbar'), document.querySelector('#view-leads .ld-board')], mTarget: () => document.querySelector('#view-leads .ld-toolbar'), title: 'Leads',
+      body: 'The GHL membership pipeline: New, Hot, Warm, Cold, Contacted, and Abandoned Cart (people who started sign-up but didn\'t pay). Drag a card to change its stage — it updates GHL. Click one to open their record; <strong>Lost</strong> takes them off the board. Starts on <strong>Mine</strong>.' },
     { sec: 3, page: 'members', target: navItems('groups', 'enterprise'), mTarget: '.menu-btn', title: 'Group & Enterprise memberships',
       body: '<strong>Group memberships</strong>: one person buys several memberships for others — assign each one, or transfer it to someone new. <strong>Enterprise</strong>: a company\'s whole roster, plus VIP / Elite seats, FUSE tickets, Ascent seats, and podcast appearances to grant and reassign. Their members also show on the Members list, tagged Group or Enterprise.',
       mBody: 'In the ☰ menu under Members: <strong>Group memberships</strong> (one buyer, several memberships to assign or transfer) and <strong>Enterprise</strong> (a company roster plus seats and tickets to grant and reassign).' },
     { sec: 3, page: 'partners', target: '#view-partners .adm-section-head', title: 'Partner users',
       body: 'Free lender and vendor accounts — never a paid membership. Only admins create them: pick Lender or Vendor and the company, and they get an email to set a password. Add one per person; everyone at a company has the same access to its dashboard and requests. Edit or remove a user from their row. Who each request is sent to is set on the lender or vendor listing.' },
-    { sec: 4, page: 'members', target: navItems('abandoned', 'coupons'), mTarget: '.menu-btn', title: 'Billing',
-      body: 'Abandoned sign-ups to win back, and coupons — synced with Stripe. Each member\'s subscription is on the Members list.' },
+    { sec: 4, page: 'members', target: navItems('coupons'), mTarget: '.menu-btn', title: 'Billing',
+      body: 'Coupons, synced with Stripe. Each member\'s subscription and card are on their record under <strong>Membership &amp; billing</strong>. Abandoned sign-ups are in Leads → Abandoned Cart.' },
+    { sec: 5, page: 'inbox', target: () => document.querySelector('#view-inbox .ib-list-col'), title: 'Inbox',
+      body: 'Every email and text with members and leads, sent and received through GHL. <strong>Mine</strong> shows your contacts; <strong>All</strong> shows the team\'s — anyone can reply when someone\'s out. Reply by email or text, use a saved reply, call, or mark it done.' },
+    { sec: 5, page: 'bulk-send', target: () => document.querySelector('#view-bulk-send .bs-side'), mTarget: () => $('bs-summary'), title: 'Bulk send',
+      body: 'One email or text to many members or leads. Pick the audience by tier, status, role, state, lead stage, or GHL tag — it shows how many will get it and who\'s left out. Preview, send a test, then send now or schedule.' },
     { sec: 5, page: 'notifications', target: '#view-notifications .composer-grid', mTarget: () => [$('notif-title').closest('.field'), $('notif-message').closest('.field')], title: 'Notify members',
       body: "Compose a message for members' notification bell, target it by tier and role, and send now or schedule it." },
     { sec: 5, page: 'emails', target: () => [$('em-tiles'), document.querySelector('#view-emails .toolbar')], title: 'Email history',
@@ -111,7 +122,8 @@
     if (s.page === 'esc' || s.page === 'tkt') {
       const id = examples[s.page], body = $('arq-detail-body');
       if (!active('request-detail') || !body || !body.textContent.includes(id)) AmpAdminRequests.open(id);
-    } else if (s.page && !active(s.page)) navigate(s.page);
+    } else if (s.open) { if (!active(s.page)) s.open(); }   // pages that show one record (e.g. a member)
+    else if (s.page && !active(s.page)) navigate(s.page);
   }
 
   const tour = AmpTourEngine({

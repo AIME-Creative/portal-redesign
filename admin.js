@@ -388,7 +388,7 @@ function renderMembers(){
       <td><div class="lic-tags">${(m.licensed||[]).map(s=>`<span class="tag">${s}</span>`).join('') || '<span class="t-sub" style="display:inline">—</span>'}</div></td>
       <td>${subDot(m.status)}${m.org ? `<div class="t-sub" style="margin-top:3px">Billed to ${m.membership==='Group' ? 'the buyer' : m.org}</div>` : m.next && m.next!=='—' ? `<div class="t-sub" style="margin-top:3px">${/^Trial/.test(m.next) ? m.next : 'Next: ' + m.next}</div>` : ''}</td>
       <td style="white-space:nowrap">${m.joined}</td>
-      <td class="t-right"><div class="row-actions stack">${m.status==='Past due' ? `<button class="link-act" data-toast="Sent payment-update link to ${m.name}.">Send payment link</button>` : ''}<button class="link-act" data-edit="member:${idx}">Manage</button></div></td>
+      <td class="t-right"><div class="row-actions stack">${m.status==='Past due' ? `<button class="link-act" data-toast="Sent payment-update link to ${m.name}.">Send payment link</button>` : ''}<button class="link-act" data-edit="member:${idx}">Open</button></div></td>
     </tr>`;
   }).join('');
   $('member-count').textContent = `${rows.length} of ${members.length} members`;
@@ -1371,11 +1371,12 @@ function toggleAccess(opt){
 function navigate(view){
   if(view==='subscriptions') view = 'members';   // billing now lives on the Members list
   if(view==='analytics') view = 'engagement';    // Analytics opens on Engagement (Overview moved to the Scorecard)
+  if(view==='abandoned') view = 'leads';            // abandoned sign-ups now live in Leads → Abandoned Cart
   if(view==='lenderviews') view = 'lender-reports';   // page views moved to Partner Reports (Overview tab)
   if(view==='vendorclicks') view = 'vendor-reports';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('view-'+view)?.classList.add('active');
-  const navView = view==='request-detail' ? 'requests' : ['event-reg','registrations'].includes(view) ? 'events' : view==='page-viewers' ? (window.AmpPvNav || 'analytics') : ['engagement','content','journeys'].includes(view) ? 'analytics' : view==='group-detail' ? 'groups' : view==='enterprise-detail' ? 'enterprise' : view==='referral-history' ? 'referrals' : view;
+  const navView = view==='request-detail' ? 'requests' : ['event-reg','registrations'].includes(view) ? 'events' : (view==='page-viewers' || view==='member-record') ? (window.AmpPvNav || (view==='member-record' ? 'members' : 'analytics')) : ['engagement','content','journeys'].includes(view) ? 'analytics' : view==='group-detail' ? 'groups' : view==='enterprise-detail' ? 'enterprise' : view==='referral-history' ? 'referrals' : view;
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===navView));
   document.querySelectorAll('.bottom-nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===navView));
   $('sidebar')?.classList.remove('open');
@@ -1465,4 +1466,4 @@ document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click
 
 /* Deep-linking: #members, #analytics, #featured, etc. */
 // Deep link (e.g. admin.html#content). Runs once every script has loaded, since add-ons create some views.
-document.addEventListener('DOMContentLoaded', () => { const h=(location.hash||'').replace('#',''); if(h && (document.getElementById('view-'+h) || h==='analytics')) navigate(h); });   // #analytics opens Engagement
+document.addEventListener('DOMContentLoaded', () => { const h=(location.hash||'').replace('#',''); if(h && (document.getElementById('view-'+h) || ['analytics','abandoned','lenderviews','vendorclicks','subscriptions'].includes(h))) navigate(h); });   // #analytics opens Engagement
