@@ -66,6 +66,8 @@
       body: "Compose a message for members' notification bell, target it by tier and role, and send now or schedule it." },
     { sec: 5, page: 'emails', target: () => [$('em-tiles'), document.querySelector('#view-emails .toolbar')], title: 'Email history',
       body: 'Every email the portal sends — password resets, magic links, renewal reminders, failed payments — with its delivery status. Click one to preview it, or <strong>Resend</strong>. Sign-in emails resend with a fresh link.' },
+    { sec: 5, page: 'email-reports', target: () => [document.querySelector('#view-email-reports .er-pick-row'), $('er-tiles')], mTarget: () => $('er-pick'), title: 'Email reports',
+      body: 'How each email campaign did, by membership tier — delivered, opens, clicks, and rates, with totals. Pick a campaign (newest first, searchable); export to CSV. The numbers come from GoHighLevel.' },
     { sec: 5, page: 'referrals', target: () => [document.querySelector('#rf-form .rf-radios').closest('.field'), $('rf-first').closest('.field-row')],
       mTarget: () => [document.querySelector('#rf-form .rf-radios').closest('.field'), $('rf-first').closest('.field')], title: 'Loan referrals',
       body: 'Fill in a referral and submit it — opted-in VIP members matching its type and state get it first, Elite members after a short delay. <strong>Sent referrals</strong> lists each one with how many VIP and Elite members it went to, and a preview of the email.' },
