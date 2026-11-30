@@ -253,14 +253,14 @@
   };
   api.svg = svg; api.ICO = ICO;
 
-  /* Email threads work like GHL: every email card has Reply, and an email always goes out as a reply in
-     that card's thread ("Re: <subject>", same thread in the member's mail app) — never a new email, unless
-     the person has no emails yet. Defaults to the latest email; Reply on any card picks that thread. */
+  /* Email threads work like GHL: every email card has Reply, and by default an email goes out as a reply in
+     a thread ("Re: <subject>", same thread in the member's mail app) — the latest email, or the card whose
+     Reply was clicked. "New email" (c.replyTo = 'new') starts a fresh email with its own subject instead. */
   let mseq = 0;
   const ids = (c) => c.messages.forEach((m) => { if (!m.id) m.id = `m${++mseq}`; });
   const baseSubj = (t) => String(t || '').replace(/^(\s*re:\s*)+/i, '').trim();
   const emails = (c) => { ids(c); return c.messages.filter((m) => m.channel === 'email').sort((a, b) => a.at - b.at); };
-  const replyTarget = (c) => { const e = emails(c); return e.find((m) => m.id === c.replyTo) || e[e.length - 1] || null; };
+  const replyTarget = (c) => { if (c.replyTo === 'new') return null; const e = emails(c); return e.find((m) => m.id === c.replyTo) || e[e.length - 1] || null; };
   const parentOf = (c, m) => { const e = emails(c); if (m.inReplyTo) return e.find((x) => x.id === m.inReplyTo) || null;
     if (!/^\s*re:/i.test(m.subject || '')) return null; const prior = e.filter((x) => x.at < m.at && baseSubj(x.subject) === baseSubj(m.subject)); return prior[prior.length - 1] || null; };
   const whoOf = (c, m) => (m.dir === 'in' ? c.name : m.by);
@@ -293,19 +293,19 @@
   const replyBar = (c) => { const t = replyTarget(c); if (!t) return '';
     return `<div class="crm-reply">${svg(ICO.reply)}<div class="crm-reply-main"><div class="crm-reply-t">Replying to <strong>${esc(whoOf(c, t))}</strong> · ${fmtStamp(t.at)}</div>
       <div class="crm-reply-s">Re: ${esc(baseSubj(t.subject) || '(no subject)')}</div><div class="crm-reply-q">“${esc(t.body.length > 110 ? `${t.body.slice(0, 110)}…` : t.body)}”</div></div>
-      <button type="button" class="crm-reply-pick" data-crm-goto="${t.id}">Show</button></div>`; };
+      <div class="crm-reply-acts"><button type="button" class="crm-reply-pick" data-crm-goto="${t.id}">Show</button><button type="button" class="crm-reply-pick crm-reply-new" data-crm-newmail>${svg(ICO.close)} New email instead</button></div></div>`; };
   api.composerHtml = (c, channel) => { const sms = channel === 'sms', t = replyTarget(c);
     return `
     <div class="crm-composer" data-crm-composer="${esc(c.key)}">
       <div class="crm-comp-top">
         <div class="crm-chan" role="tablist">
-          <button type="button" class="${!sms ? 'on' : ''}" data-crm-chan="email">${svg(ICO.email)} ${t ? 'Reply by email' : 'Email'}</button>
+          <button type="button" class="${!sms ? 'on' : ''}" data-crm-chan="email">${svg(ICO.email)} ${t ? 'Reply by email' : c.replyTo === 'new' && emails(c).length ? 'New email' : 'Email'}</button>
           <button type="button" class="${sms ? 'on' : ''}" data-crm-chan="sms">${svg(ICO.sms)} Text</button>
         </div>
       </div>
-      <div class="crm-reply-wrap" ${sms ? 'hidden' : ''}>${replyBar(c)}</div>
+      <div class="crm-reply-wrap" ${sms ? 'hidden' : ''}>${t ? replyBar(c) : c.replyTo === 'new' && emails(c).length ? `<div class="crm-newmail">${svg(ICO.email)}<span><strong>New email</strong> — starts a new thread with its own subject.</span><button type="button" class="crm-reply-pick" data-crm-replylatest>${svg(ICO.reply)} Reply instead</button></div>` : ''}</div>
       <div class="crm-to">To: ${sms ? esc(c.phone) : esc(c.email)}</div>
-      <input class="input crm-subj" placeholder="Subject (starts a new email — ${esc(c.name.split(' ')[0])} has no emails yet)" ${sms || t ? 'hidden' : ''}>
+      <input class="input crm-subj" placeholder="${emails(c).length ? 'Subject' : `Subject (starts a new email — ${esc(c.name.split(' ')[0])} has no emails yet)`}" ${sms || t ? 'hidden' : ''}>
       <textarea class="input crm-body" rows="3" placeholder="${sms ? 'Write a text…' : t ? 'Write your reply…' : 'Write an email…'}"></textarea>
       <div class="crm-comp-foot"><span class="crm-count"></span><span class="crm-via">Sent through GHL as ${esc(me)}</span>
         <button type="button" class="btn btn-primary btn-sm" data-crm-send>${svg(ICO.send, 'width:15px;height:15px')} ${sms ? 'Send' : t ? 'Send reply' : 'Send'}</button></div>
@@ -327,6 +327,12 @@
       const nb = swapComposer(box, c, 'email'), ta = nb.querySelector('.crm-body'); ta.value = body; ta.focus({ preventScroll: true });
       nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return;
     }
+    if ((m = e.target.closest('[data-crm-newmail], [data-crm-replylatest]'))) {
+      const root = m.closest('#ib-thread, .crm-convo'), box = m.closest('[data-crm-composer]'), c = api.get(box.dataset.crmComposer), body = box.querySelector('.crm-body').value;
+      c.replyTo = m.matches('[data-crm-newmail]') ? 'new' : null; const t = replyTarget(c);
+      if (root) root.querySelectorAll('.crm-mail').forEach((x) => x.classList.toggle('replying', !!t && x.dataset.crmMid === t.id));
+      const nb = swapComposer(box, c, 'email'); nb.querySelector('.crm-body').value = body; (c.replyTo === 'new' ? nb.querySelector('.crm-subj') : nb.querySelector('.crm-body')).focus({ preventScroll: true }); return;
+    }
     if ((m = e.target.closest('[data-crm-goto]'))) {
       const root = m.closest('#ib-thread, .crm-convo'), card = root && root.querySelector(`[data-crm-mid="${m.dataset.crmGoto}"]`); if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); return;
@@ -338,6 +344,7 @@
       const t = sms ? null : replyTarget(c);
       if (!sms && !t && !subj) { showToast('Add a subject for the email.'); return; }
       if (t) { c.replyTo = null; api.send(c, 'email', `Re: ${baseSubj(t.subject)}`, body, { inReplyTo: t.id }); showToast(`Reply sent to ${c.name} in the “${baseSubj(t.subject)}” thread through GHL.`); return; }
+      if (!sms) c.replyTo = null;
       api.send(c, sms ? 'sms' : 'email', subj, body);
       showToast(`${sms ? 'Text' : 'Email'} sent to ${c.name} through GHL.`); return;
     }
