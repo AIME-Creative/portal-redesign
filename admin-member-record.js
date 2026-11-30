@@ -45,6 +45,12 @@
     const key = X.memberKey(+m.dataset.edit.split(':')[1]); if (!key || !X.get(key)) return;
     e.preventDefault(); e.stopImmediatePropagation(); open(key);
   }, true);
+  // Members list: the whole row opens the record (not just "Open"). Buttons, links, and checkboxes in the row keep their own job.
+  document.addEventListener('click', (e) => {
+    const tr = e.target.closest('#members-tbody tr'); if (!tr || e.target.closest('button, a, input, select, label, textarea')) return;
+    if (window.getSelection && String(window.getSelection()).length) return;   // selecting text, not opening
+    const b = tr.querySelector('[data-edit^="member:"]'); if (b) b.click();
+  });
 
   /* ---------- render ---------- */
   const BACK = { members: 'Members', leads: 'Leads', inbox: 'Inbox', dashboard: 'Dashboard', requests: 'Requests' };

@@ -29,7 +29,7 @@
     { sec: 1, page: 'dashboard', target: '#view-dashboard .stat-row.admin5', title: 'The dashboard',
       body: 'Your day-to-day view: paying members, pending requests, partners, and registrations. Click any tile to jump there. Membership numbers and trends live on the Scorecard.' },
     { sec: 1, page: 'dashboard', target: () => [document.querySelector('#view-dashboard .dash-day'), $('dash-quick').closest('.dash-ql')], mTarget: () => document.querySelector('#view-dashboard .dash-day'), title: 'Your day and quick links',
-      body: '<strong>Your day</strong>: unread messages, follow-ups due today, and new leads this week — for the people you own. <strong>Quick links</strong> start a new resource, event, lender, vendor, or bulk send in one click. Click a new member below to open their record.' },
+      body: '<strong>Your day</strong>: unread messages, follow-ups due today, and new leads this week — for the people you own. <strong>Quick links</strong> start a new resource, event, lender, or vendor in one click. Click a new member below to open their record.' },
     { sec: 1, page: 'scorecard', target: () => document.querySelector('#view-scorecard .sc-nums'), title: 'The membership scorecard',
       body: 'Membership health in one place — paying members, dues, retention, sign-ups and where they come from, who\'s renewing or at risk, FUSE, and engagement. It updates each time you open it.' },
 
@@ -54,7 +54,7 @@
       body: '<strong>Send reply</strong> sets the ticket to Responded and notifies the member; <strong>Send &amp; resolve</strong> closes it. If they reply, it moves back to In progress.' },
 
     { sec: 3, page: 'members', target: '#view-members .toolbar', title: 'Members',
-      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, canceled), amount, and next payment. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. <strong>Open</strong> shows their record.' },
+      body: 'Every member — individual, Group, or Enterprise (tagged) — with their tier, NMLS #, licensed states, and billing from Stripe — status (active, past due, trialing, canceled), amount, and next payment. Filter by any of them; <strong>Send payment link</strong> appears on past-due members. Click a row to open their record.' },
     { sec: 3, page: 'member-record', open: () => window.AmpCRM && AmpCRM.openRecord('priya@nairhomeloans.com', { from: 'members' }),
       target: () => [document.querySelector('#mr-root .mr-head'), document.querySelector('#mr-root .mr-tabs')],
       mTarget: () => document.querySelector('#mr-root .mr-actions'), title: 'The member record',

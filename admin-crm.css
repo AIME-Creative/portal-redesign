@@ -193,18 +193,15 @@
 .dash-day { margin:4px 0 6px; }
 .dash-day .pr-tile { cursor:pointer; }
 .dash-day .pr-tile:hover { border-color:#c9cfdd; }
-#dash-quick { grid-template-columns:repeat(5, minmax(0, 1fr)); }
 
 @media (max-width:1200px) {
   .mr-bill-grid, .bs-grid { grid-template-columns:1fr; }
   .bs-summary { position:static; }
-  #dash-quick { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width:700px) {
   .mr-head { grid-template-columns:1fr; }
   .mr-side { min-width:0; }
   .mr-lost { margin-left:0; }
-  #dash-quick { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 
 /* Leads: Pipeline / Report, timers, Contacted / Lost */
@@ -247,3 +244,7 @@
 .lr-age.old { background:#fde4e8; color:#a10d26; }
 .ld-table td:first-child { min-width:160px; }
 @media (max-width:600px) { .lr-tiles { grid-template-columns:1fr 1fr; gap:10px; } .lr-tiles .pr-tile { padding:12px; } .lr-tiles .pr-tile-ico { display:none; } .lr-tiles .pr-tile-val { font-size:21px; } }
+
+/* Members list: whole row opens the record */
+#members-tbody tr { cursor:pointer; }
+#members-tbody tr:hover td { background:#f7f9fc; }
