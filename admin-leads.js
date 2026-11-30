@@ -20,7 +20,7 @@
    • Pipeline / Report tabs at the top: the Report is in
      admin-lead-report.js. A banner flags leads nobody has contacted.
    • A lead who pays in Stripe becomes a member and leaves the list.
-   Mine / All (by owner), source, follow-up due, search, sort;
+   My Members / All (by owner), source, follow-up due, search, sort;
    + Add lead; Export CSV. A row opens the person's record.
    Uses AmpCRM (admin-crm-store.js) and admin.js globals: navigate,
    openModal, closeModals, showToast.
@@ -44,7 +44,7 @@
       <div class="ld-alert" id="ld-alert" hidden></div>
       <div class="ld-tabs" id="ld-tabs" role="tablist"></div>
       <div class="toolbar ld-toolbar">
-        <div class="ib-scope"><button class="chip active" data-ld-scope="mine">Mine</button><button class="chip" data-ld-scope="all">All</button></div>
+        <div class="ib-scope"><button class="chip active" data-ld-scope="mine">My Members</button><button class="chip" data-ld-scope="all">All</button></div>
         <div class="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>')}<input type="text" id="ld-q" placeholder="Search leads…"></div>
         <select class="select filter-select" id="ld-source"><option value="all">All sources</option>${X.SOURCES.map((s) => `<option>${s}</option>`).join('')}</select>
         <label class="ld-fu"><input type="checkbox" id="ld-fu"> Follow-up due</label>
