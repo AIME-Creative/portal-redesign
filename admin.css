@@ -569,10 +569,7 @@ table.adm .t-titlecell { min-width:200px; }
 .er-opt.on { background:rgba(32,173,206,.12); }
 .er-opt-name { font-weight:600; font-size:14px; min-width:0; }
 .er-opt-meta { font-size:12.5px; color:var(--muted); white-space:nowrap; flex:none; }
-.er-opt.unsent .er-opt-name { color:var(--muted); }
 .er-empty { padding:18px; text-align:center; color:var(--muted); font-size:14px; }
-.er-unsent { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); padding:10px 8px 2px; border-top:1px solid var(--line-soft); margin-top:6px; cursor:pointer; }
-.er-unsent input { accent-color:var(--pink); }
 table.er-table tr.er-zero td { color:var(--muted); }
 table.er-table tfoot .pr-total td { font-weight:800; background:var(--surface-alt, #f7f9fc); border-top:1.5px solid var(--line); border-bottom:none; }
 @media (max-width:560px) { .er-opt { flex-direction:column; gap:2px; } .er-pick-meta { display:none; } }

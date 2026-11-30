@@ -14,8 +14,8 @@
      • newest send first (same day: biggest send first), grouped by month, each with its send date
        and how many were sent
      • search by name
-     • campaigns that were never sent (0 sent) are hidden unless
-       "Show unsent" is on
+     • only campaigns that were sent are listed (GHL drafts with
+       0 sent never show)
    Export CSV exports the table for the chosen campaign.
    Prototype: made-up sample campaigns and numbers (the prototype
    is public), dated before TODAY (Jun 25, 2026).
@@ -47,7 +47,7 @@
     ['Newsletter — May 6, 2026', '2026-05-06', 'all'], ['Climb to Ascent — Monday kickoff', '2026-05-04', 'vip'],
     ['Newsletter — Apr 29, 2026', '2026-04-29', 'all'], ['Board of Directors nominations', '2026-04-22', 'members'],
     ['Newsletter — Apr 22, 2026', '2026-04-22', 'all'], ['Lead Hackers — April #4', '2026-04-20', 'all'],
-    // Drafted in GHL but never sent — hidden unless "Show unsent" is on.
+    // Drafted in GHL but never sent — never listed (only sent campaigns show).
     ['Special Mortgage Mornings — Summer fundraiser', '2026-06-26', 'none'], ['Broker Brief #9', '2026-06-20', 'none'],
     ['Newsletter — Jul 1, 2026 (draft)', '2026-06-25', 'none'], ['Fuse ticket launch (copy)', '2026-05-29', 'none'],
   ];
@@ -68,7 +68,8 @@
       return { tier: t, delivered, uniqueOpens: uo, uniqueClicks: uc, opened: Math.round(uo * (1.15 + (h % 9) / 20)), clicked: Math.round(uc * (1.3 + (h % 7) / 10)) };
     });
     return { id: `c${i}`, name, date, sent: rows.reduce((a, r) => a + r.delivered, 0), rows };
-  }).sort((a, b) => b.date.localeCompare(a.date) || b.sent - a.sent || a.name.localeCompare(b.name));   // newest first; same day: biggest send first
+  }).filter((c) => c.sent > 0)   // only campaigns that were actually sent
+    .sort((a, b) => b.date.localeCompare(a.date) || b.sent - a.sent || a.name.localeCompare(b.name));   // newest first; same day: biggest send first
   const fmtDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const fmtMonth = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -85,7 +86,6 @@
           <div class="er-pop" id="er-pop" hidden>
             <div class="search er-search">${svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>')}<input type="text" id="er-q" placeholder="Search campaigns…" autocomplete="off"></div>
             <div class="er-list" id="er-list" role="listbox"></div>
-            <label class="er-unsent"><input type="checkbox" id="er-unsent"> Show campaigns that weren't sent <span id="er-unsent-n"></span></label>
           </div>
         </div>
       </div>
@@ -95,20 +95,18 @@
       <p class="flow-caption"><strong>Opened</strong> / <strong>Clicked</strong> count every open and click · <strong>Unique opens</strong> / <strong>Unique clicks</strong> count each person once · <strong>Open rate</strong> = unique opens ÷ delivered · <strong>Click rate</strong> = unique clicks ÷ delivered.</p>
     </section>`);
 
-  let cur = campaigns.find((c) => c.sent > 0);
+  let cur = campaigns[0];
   const label = (c) => `${esc(c.name)} <span class="er-pick-meta">${fmtDay(c.date)} · ${num(c.sent)} sent</span>`;
   function renderList() {
-    const q = $('er-q').value.trim().toLowerCase(), unsent = $('er-unsent').checked;
-    const list = campaigns.filter((c) => (unsent || c.sent > 0) && (!q || c.name.toLowerCase().includes(q)));
+    const q = $('er-q').value.trim().toLowerCase();
+    const list = campaigns.filter((c) => !q || c.name.toLowerCase().includes(q));
     let month = '';
     $('er-list').innerHTML = list.map((c) => {
       const m = fmtMonth(c.date), head = m !== month ? `<div class="er-month">${m}</div>` : '';
       month = m;
-      return `${head}<button type="button" class="er-opt${c === cur ? ' on' : ''}${c.sent ? '' : ' unsent'}" role="option" aria-selected="${c === cur}" data-er="${c.id}">
-        <span class="er-opt-name">${esc(c.name)}</span><span class="er-opt-meta">${fmtDay(c.date)} · ${c.sent ? `${num(c.sent)} sent` : 'Not sent'}</span></button>`;
+      return `${head}<button type="button" class="er-opt${c === cur ? ' on' : ''}" role="option" aria-selected="${c === cur}" data-er="${c.id}">
+        <span class="er-opt-name">${esc(c.name)}</span><span class="er-opt-meta">${fmtDay(c.date)} · ${num(c.sent)} sent</span></button>`;
     }).join('') || '<div class="er-empty">No campaigns match.</div>';
-    const n = campaigns.filter((c) => !c.sent).length;
-    $('er-unsent-n').textContent = n ? `(${n})` : '';
   }
   function render() {
     $('er-pick-cur').innerHTML = label(cur);
@@ -126,7 +124,6 @@
   const open = (on) => { $('er-pop').hidden = !on; $('er-pick-btn').setAttribute('aria-expanded', on); if (on) { $('er-q').value = ''; renderList(); setTimeout(() => $('er-q').focus(), 0); } };
   $('er-pick-btn').addEventListener('click', (e) => { e.stopPropagation(); open($('er-pop').hidden); });
   $('er-q').addEventListener('input', renderList);
-  $('er-unsent').addEventListener('change', renderList);
   document.addEventListener('click', (e) => {
     const o = e.target.closest('[data-er]');
     if (o) { cur = campaigns.find((c) => c.id === o.dataset.er); open(false); render(); return; }
