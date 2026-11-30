@@ -146,6 +146,7 @@
   msg('maria.chen@brightpathmtg.com', 'in', 'email', 30, 'Thanks! Could we cover how to add my two LOs to our group membership?', { subject: 'Re: Welcome to AIME VIP' });
   msg('maria.chen@brightpathmtg.com', 'out', 'sms', 26, 'Hi Maria, yes — we\'ll walk through adding your LOs on Thursday\'s call. See you then!');
   msg('maria.chen@brightpathmtg.com', 'in', 'sms', 25, 'Perfect, thank you!');
+  msg('maria.chen@brightpathmtg.com', 'in', 'email', 12, 'Separate question — are VIP hotel rooms at Fuse 2026 booked through AIME, or do I book my own?', { subject: 'Fuse 2026 hotel' });
   msg('priya@nairhomeloans.com', 'out', 'sms', 20, 'Hi Priya, this is the AIME membership team. Your June payment didn\'t go through — I just emailed you a secure link to update your card.');
   msg('priya@nairhomeloans.com', 'in', 'sms', 3, 'Got it, updating it now. Thanks for the heads up!', { unread: true });
   msg('tom@beckerfinancial.com', 'out', 'email', 72, 'Hi Tom — just checking in since your membership is paused. Want me to turn it back on before Fuse?', { subject: 'Your AIME membership' });
@@ -208,8 +209,8 @@
     lastAt, unread, dueToday, followUps, isMember, tierOf, statusOf, requestsOf, activity,
     onChange: (f) => listeners.push(f),
     changed,
-    send(c, channel, subject, body) {
-      c.messages.push({ dir: 'out', channel, subject: channel === 'email' ? subject : '', body, at: Date.now() > NOW ? NOW + (Date.now() % H) : NOW, by: me, status: 'Delivered' });
+    send(c, channel, subject, body, extra) {
+      c.messages.push(Object.assign({ dir: 'out', channel, subject: channel === 'email' ? subject : '', body, at: Date.now() > NOW ? NOW + (Date.now() % H) : NOW, by: me, status: 'Delivered' }, extra || {}));
       c.messages.forEach((m) => { m.unread = false; });
       c.done = false; c.last = NOW; changed();
     },
@@ -248,44 +249,67 @@
     user: '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     pin: '<path d="M12 17v5M9 10.76a2 2 0 01-1.11 1.79l-1.78.9A2 2 0 005 15.24V16a1 1 0 001 1h12a1 1 0 001-1v-.76a2 2 0 00-1.11-1.79l-1.78-.9A2 2 0 0115 10.76V7a1 1 0 011-1 2 2 0 000-4H8a2 2 0 000 4 1 1 0 011 1z"/>',
     close: '<path d="M18 6L6 18M6 6l12 12"/>',
+    reply: '<path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 00-4-4H4"/>',
   };
   api.svg = svg; api.ICO = ICO;
 
-  // Emails render as email cards (from / to, subject, body); texts as chat bubbles.
-  api.threadHtml = (c) => (c.messages.length ? c.messages.slice().sort((a, b) => a.at - b.at).map((m) => {
-    const who = esc(m.dir === 'in' ? c.name : m.by), st = m.dir === 'out' && m.status ? ` · <span class="crm-msg-st">${esc(m.status)}</span>` : '';
-    if (m.channel === 'email') return `
-      <div class="crm-mail ${m.dir}">
+  /* Email threads work like GHL: every email card has Reply, and an email always goes out as a reply in
+     that card's thread ("Re: <subject>", same thread in the member's mail app) — never a new email, unless
+     the person has no emails yet. Defaults to the latest email; Reply on any card picks that thread. */
+  let mseq = 0;
+  const ids = (c) => c.messages.forEach((m) => { if (!m.id) m.id = `m${++mseq}`; });
+  const baseSubj = (t) => String(t || '').replace(/^(\s*re:\s*)+/i, '').trim();
+  const emails = (c) => { ids(c); return c.messages.filter((m) => m.channel === 'email').sort((a, b) => a.at - b.at); };
+  const replyTarget = (c) => { const e = emails(c); return e.find((m) => m.id === c.replyTo) || e[e.length - 1] || null; };
+  const parentOf = (c, m) => { const e = emails(c); if (m.inReplyTo) return e.find((x) => x.id === m.inReplyTo) || null;
+    if (!/^\s*re:/i.test(m.subject || '')) return null; const prior = e.filter((x) => x.at < m.at && baseSubj(x.subject) === baseSubj(m.subject)); return prior[prior.length - 1] || null; };
+  const whoOf = (c, m) => (m.dir === 'in' ? c.name : m.by);
+  api.replyTarget = replyTarget;
+
+  // Emails render as email cards (from / to, subject, body, Reply); texts as chat bubbles.
+  api.threadHtml = (c) => { ids(c); const tgt = replyTarget(c);
+    return c.messages.length ? c.messages.slice().sort((a, b) => a.at - b.at).map((m) => {
+    const who = esc(whoOf(c, m)), st = m.dir === 'out' && m.status ? ` · <span class="crm-msg-st">${esc(m.status)}</span>` : '';
+    if (m.channel === 'email') { const par = parentOf(c, m);
+      return `
+      <div class="crm-mail ${m.dir}${tgt && tgt.id === m.id ? ' replying' : ''}" data-crm-mid="${m.id}">
         <div class="crm-mail-head"><span class="crm-mail-ico">${svg(ICO.email)}</span>
           <div class="crm-mail-who"><div><strong>${who}</strong> <span class="crm-mail-addr">${m.dir === 'in' ? `&lt;${esc(c.email)}&gt;` : ''}</span></div>
             <div class="crm-mail-to">to ${m.dir === 'in' ? 'AIME membership team' : `${esc(c.name)} &lt;${esc(c.email)}&gt;`}</div></div>
           <span class="crm-mail-when">${fmtStamp(m.at)}</span></div>
+        ${par ? `<button type="button" class="crm-mail-inreply" data-crm-goto="${par.id}">${svg(ICO.reply)} In reply to ${esc(whoOf(c, par))}, ${fmtStamp(par.at)}</button>` : ''}
         <div class="crm-mail-subj">${esc(m.subject || '(no subject)')}</div>
         <div class="crm-mail-body">${esc(m.body)}</div>
-        ${st ? `<div class="crm-mail-foot">Email${st}</div>` : ''}
-      </div>`;
+        <div class="crm-mail-foot"><span>Email${st}</span><span class="crm-mail-tag">Replying to this</span><button type="button" class="crm-mail-reply" data-crm-reply="${m.id}">${svg(ICO.reply)} Reply</button></div>
+      </div>`; }
     return `
       <div class="crm-msg ${m.dir}">
         <div class="crm-msg-bubble">${esc(m.body)}</div>
         <div class="crm-msg-meta">${svg(ICO.sms)} Text · ${who} · ${fmtStamp(m.at)}${st}</div>
       </div>`;
   }).join('')
-    : '<div class="crm-empty">No messages yet. Send the first email or text below.</div>');
+    : '<div class="crm-empty">No messages yet. Send the first email or text below.</div>'; };
 
-  api.composerHtml = (c, channel) => `
+  const replyBar = (c) => { const t = replyTarget(c); if (!t) return '';
+    return `<div class="crm-reply">${svg(ICO.reply)}<div class="crm-reply-main"><div class="crm-reply-t">Replying to <strong>${esc(whoOf(c, t))}</strong> · ${fmtStamp(t.at)}</div>
+      <div class="crm-reply-s">Re: ${esc(baseSubj(t.subject) || '(no subject)')}</div><div class="crm-reply-q">“${esc(t.body.length > 110 ? `${t.body.slice(0, 110)}…` : t.body)}”</div></div>
+      <button type="button" class="crm-reply-pick" data-crm-goto="${t.id}">Show</button></div>`; };
+  api.composerHtml = (c, channel) => { const sms = channel === 'sms', t = replyTarget(c);
+    return `
     <div class="crm-composer" data-crm-composer="${esc(c.key)}">
       <div class="crm-comp-top">
         <div class="crm-chan" role="tablist">
-          <button type="button" class="${channel !== 'sms' ? 'on' : ''}" data-crm-chan="email">${svg(ICO.email)} Email</button>
-          <button type="button" class="${channel === 'sms' ? 'on' : ''}" data-crm-chan="sms">${svg(ICO.sms)} Text</button>
+          <button type="button" class="${!sms ? 'on' : ''}" data-crm-chan="email">${svg(ICO.email)} ${t ? 'Reply by email' : 'Email'}</button>
+          <button type="button" class="${sms ? 'on' : ''}" data-crm-chan="sms">${svg(ICO.sms)} Text</button>
         </div>
       </div>
-      <div class="crm-to">To: ${channel === 'sms' ? esc(c.phone) : esc(c.email)}</div>
-      <input class="input crm-subj" placeholder="Subject" value="${esc((c.messages.filter((m) => m.channel === 'email').slice(-1)[0] || {}).subject ? `Re: ${(c.messages.filter((m) => m.channel === 'email').slice(-1)[0].subject || '').replace(/^Re: /, '')}` : '')}" ${channel === 'sms' ? 'hidden' : ''}>
-      <textarea class="input crm-body" rows="3" placeholder="${channel === 'sms' ? 'Write a text…' : 'Write an email…'}"></textarea>
+      <div class="crm-reply-wrap" ${sms ? 'hidden' : ''}>${replyBar(c)}</div>
+      <div class="crm-to">To: ${sms ? esc(c.phone) : esc(c.email)}</div>
+      <input class="input crm-subj" placeholder="Subject (starts a new email — ${esc(c.name.split(' ')[0])} has no emails yet)" ${sms || t ? 'hidden' : ''}>
+      <textarea class="input crm-body" rows="3" placeholder="${sms ? 'Write a text…' : t ? 'Write your reply…' : 'Write an email…'}"></textarea>
       <div class="crm-comp-foot"><span class="crm-count"></span><span class="crm-via">Sent through GHL as ${esc(me)}</span>
-        <button type="button" class="btn btn-primary btn-sm" data-crm-send>${svg(ICO.send, 'width:15px;height:15px')} Send</button></div>
-    </div>`;
+        <button type="button" class="btn btn-primary btn-sm" data-crm-send>${svg(ICO.send, 'width:15px;height:15px')} ${sms ? 'Send' : t ? 'Send reply' : 'Send'}</button></div>
+    </div>`; };
   function countFor(box) {
     const sms = box.querySelector('[data-crm-chan="sms"]').classList.contains('on'), n = box.querySelector('.crm-body').value.length;
     box.querySelector('.crm-count').textContent = sms ? `${n}/160 · ${Math.max(1, Math.ceil(n / 160))} text${n > 160 ? 's' : ''}` : '';
@@ -293,22 +317,32 @@
   document.addEventListener('click', (e) => {
     let m;
     if ((m = e.target.closest('[data-crm-chan]'))) {
-      const box = m.closest('[data-crm-composer]'), c = api.get(box.dataset.crmComposer), sms = m.dataset.crmChan === 'sms';
-      box.querySelectorAll('[data-crm-chan]').forEach((b) => b.classList.toggle('on', b === m));
-      box.querySelector('.crm-subj').hidden = sms;
-      box.querySelector('.crm-to').textContent = `To: ${sms ? c.phone : c.email}`;
-      box.querySelector('.crm-body').placeholder = sms ? 'Write a text…' : 'Write an email…';
-      countFor(box); return;
+      const box = m.closest('[data-crm-composer]'), c = api.get(box.dataset.crmComposer), body = box.querySelector('.crm-body').value;
+      const nb = swapComposer(box, c, m.dataset.crmChan); nb.querySelector('.crm-body').value = body; countFor(nb); return;
+    }
+    if ((m = e.target.closest('[data-crm-reply]'))) {
+      const root = m.closest('#ib-thread, .crm-convo'), box = root && root.querySelector('[data-crm-composer]'); if (!box) return;
+      const c = api.get(box.dataset.crmComposer), body = box.querySelector('.crm-body').value; c.replyTo = m.dataset.crmReply;
+      root.querySelectorAll('.crm-mail').forEach((x) => x.classList.toggle('replying', x.dataset.crmMid === c.replyTo));
+      const nb = swapComposer(box, c, 'email'), ta = nb.querySelector('.crm-body'); ta.value = body; ta.focus({ preventScroll: true });
+      nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return;
+    }
+    if ((m = e.target.closest('[data-crm-goto]'))) {
+      const root = m.closest('#ib-thread, .crm-convo'), card = root && root.querySelector(`[data-crm-mid="${m.dataset.crmGoto}"]`); if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); return;
     }
     if ((m = e.target.closest('[data-crm-send]'))) {
       const box = m.closest('[data-crm-composer]'), c = api.get(box.dataset.crmComposer);
       const sms = box.querySelector('[data-crm-chan="sms"]').classList.contains('on'), body = box.querySelector('.crm-body').value.trim(), subj = box.querySelector('.crm-subj').value.trim();
       if (!body) { showToast('Write a message first.'); return; }
-      if (!sms && !subj) { showToast('Add a subject for the email.'); return; }
+      const t = sms ? null : replyTarget(c);
+      if (!sms && !t && !subj) { showToast('Add a subject for the email.'); return; }
+      if (t) { c.replyTo = null; api.send(c, 'email', `Re: ${baseSubj(t.subject)}`, body, { inReplyTo: t.id }); showToast(`Reply sent to ${c.name} in the “${baseSubj(t.subject)}” thread through GHL.`); return; }
       api.send(c, sms ? 'sms' : 'email', subj, body);
       showToast(`${sms ? 'Text' : 'Email'} sent to ${c.name} through GHL.`); return;
     }
   });
+  function swapComposer(box, c, channel) { const w = document.createElement('div'); w.innerHTML = api.composerHtml(c, channel).trim(); const nb = w.firstElementChild; box.replaceWith(nb); return nb; }
   document.addEventListener('input', (e) => { const b = e.target.closest('.crm-body'); if (b) countFor(b.closest('[data-crm-composer]')); });
 
   /* Call + log a call */

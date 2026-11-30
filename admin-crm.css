@@ -264,3 +264,25 @@
 /* Members list: whole row opens the record */
 #members-tbody tr { cursor:pointer; }
 #members-tbody tr:hover td { background:#f7f9fc; }
+
+/* Email replies (GHL-style: reply in the same thread) */
+.crm-mail-foot { display:flex; align-items:center; gap:10px; }
+.crm-mail-foot > span:first-child { flex:1; }
+.crm-mail-reply { display:inline-flex; align-items:center; gap:5px; font:inherit; font-size:12.5px; font-weight:700; color:var(--navy); background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 10px; cursor:pointer; }
+.crm-mail-reply:hover { border-color:var(--cyan); color:var(--cyan); }
+.crm-mail-reply svg, .crm-mail-inreply svg, .crm-reply > svg { width:14px; height:14px; flex:none; }
+.crm-mail-tag { display:none; font-size:11.5px; font-weight:700; color:var(--cyan); background:#eaf6fa; border-radius:999px; padding:3px 9px; }
+.crm-mail.replying { box-shadow:0 0 0 2px rgba(32,173,206,.45), 0 1px 3px rgba(2,22,73,.06); }
+.crm-mail.replying .crm-mail-tag { display:inline-block; }
+.crm-mail.flash { animation:crmFlash 1.2s ease; }
+@keyframes crmFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,25,105,.35); } 100% { box-shadow:0 0 0 0 rgba(221,25,105,0); } }
+.crm-mail-inreply { display:inline-flex; align-items:center; gap:5px; margin:10px 16px 0; font:inherit; font-size:12px; font-weight:600; color:var(--muted); background:none; border:0; padding:0; cursor:pointer; }
+.crm-mail-inreply:hover { color:var(--cyan); text-decoration:underline; }
+.crm-reply { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:#f3fafc; border:1px solid #cde9f1; border-left:3px solid var(--cyan); border-radius:10px; color:var(--cyan); }
+.crm-reply-main { flex:1; min-width:0; color:var(--ink); }
+.crm-reply-t { font-size:12.5px; color:var(--muted); }
+.crm-reply-t strong { color:var(--ink); }
+.crm-reply-s { font-size:13.5px; font-weight:700; margin-top:1px; }
+.crm-reply-q { font-size:12.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crm-reply-pick { flex:none; font:inherit; font-size:12px; font-weight:700; color:var(--cyan); background:none; border:0; cursor:pointer; padding:2px 0; }
+@media (max-width:600px) { .crm-reply-q { white-space:normal; } .crm-mail-tag { display:none !important; } }
