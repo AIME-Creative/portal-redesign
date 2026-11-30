@@ -11,7 +11,7 @@
    • Calls: click to call on the device, then log the outcome.
    • Leads: GHL membership pipeline stages, two-way sync. Abandoned
      sign-ups land in the Abandoned Cart stage. Lost leads are marked
-     Lost in GHL and leave the board; paying moves a lead to members.
+     Lost in GHL and leave the list; paying moves a lead to members.
    • Billing: live from Stripe (plan, card brand + last 4 only,
      invoices); actions go through Stripe. Every admin can refund /
      cancel; every action asks first and is logged.
