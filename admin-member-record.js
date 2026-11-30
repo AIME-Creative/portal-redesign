@@ -6,7 +6,8 @@
    person without a paid plan yet — same page).
    Header: name, tier / Lead, status, contact details, owner
    (synced with the GHL contact owner). Buttons: Email, Text, Call,
-   Log a call, Add note (+ lead stage and Mark as lost for leads).
+   Log a call, Add note (+ for leads: stage with its next automatic
+   move, Contacted, Mark as lost / Reopen).
    Tabs: Activity (one timeline) · Messages · Requests ·
    Membership & billing (members) · Profile · Notes.
    Billing comes from Stripe; every action asks first and is logged.
@@ -65,7 +66,7 @@
           </div></div>
         <div class="mr-side">
           <label class="mr-owner">Owner <select class="select" id="mr-owner">${X.team.map((t) => `<option ${t === c.owner ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-          ${member ? '' : `<label class="mr-owner">Stage <select class="select" id="mr-stage" ${c.lost ? 'disabled' : ''}>${X.STAGES.map((s) => `<option ${s === c.stage ? 'selected' : ''}>${s}</option>`).join('')}</select></label>`}
+          ${member ? '' : `<div class="mr-owner mr-stage"><span>Stage</span><span class="ld-stage"><span class="ld-dot s-${c.lost ? 'lost' : c.stage.toLowerCase().replace(/\s+/g, '')}"></span>${c.lost ? 'Lost' : esc(c.stage)}</span>${!c.lost && X.leadAutoNote ? X.leadAutoNote(c) : ''}</div>`}
         </div>
         <div class="mr-actions">
           <button class="btn btn-primary btn-sm" data-mr-msg="email">${svg(ICO.email, 'width:15px;height:15px')} Email</button>
@@ -73,7 +74,7 @@
           <button class="btn btn-outline btn-sm" data-mr-call="dial">${svg(ICO.call, 'width:15px;height:15px')} Call</button>
           <button class="btn btn-outline btn-sm" data-mr-call="log">Log a call</button>
           <button class="btn btn-outline btn-sm" data-mr-tab="notes" data-mr-focus="note">Add note</button>
-          ${member ? '' : c.lost ? '<button class="btn btn-outline btn-sm" data-mr-reopen>Reopen lead</button>' : '<button class="btn btn-outline btn-sm mr-lost" data-mr-lost>Mark as lost</button>'}
+          ${member ? '' : c.lost ? '<button class="btn btn-outline btn-sm" data-mr-reopen>Reopen lead</button>' : `${c.stage === 'Contacted' ? '' : `<button class="btn btn-outline btn-sm" data-mr-contacted>${svg(ICO.check, 'width:15px;height:15px')} Contacted</button>`}<button class="btn btn-outline btn-sm mr-lost" data-mr-lost>Mark as lost</button>`}
         </div>
         ${fus.length ? `<div class="mr-fu">${svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', 'width:15px;height:15px')} Follow-up ${fus[0] <= X.NOW + X.D ? '<strong>due today</strong>' : `on ${fmtDay(fus[0])}`}</div>` : ''}
       </div>
@@ -211,12 +212,12 @@
     if ((m = e.target.closest('[data-mr-bill]'))) { e.preventDefault(); billAction(m.dataset.mrBill, m.dataset.mrInv); return; }
     if (e.target.closest('#mb-go')) { e.preventDefault(); if (pending) applyBill(); return; }
     if (e.target.closest('[data-mr-lost]')) { if (X.openLost) X.openLost(cur, () => render()); return; }
-    if (e.target.closest('[data-mr-reopen]')) { X.reopen(cur); render(); showToast(`Reopened ${cur.name} as a lead (Warm).`); return; }
+    if (e.target.closest('[data-mr-reopen]')) { X.reopen(cur); render(); showToast(`Reopened ${cur.name} — back to New (synced to GHL).`); return; }
+    if (e.target.closest('[data-mr-contacted]')) { X.markContacted(cur); render(); showToast(`Marked ${cur.name} contacted — moved to Contacted (synced to GHL).`); return; }
   });
   document.addEventListener('change', (e) => {
     if (!cur) return;
     if (e.target.id === 'mr-owner') { X.setOwner(cur, e.target.value); render(); showToast(`${cur.name}'s owner is now ${e.target.value} (synced to GHL).`); }
-    if (e.target.id === 'mr-stage') { X.setStage(cur, e.target.value); render(); showToast(`Moved ${cur.name} to ${e.target.value} (synced to GHL).`); }
   });
   // Re-draw after changes made elsewhere (call log, sends) — once any pop-up has closed.
   X.onChange(() => setTimeout(() => { if (cur && document.getElementById('view-member-record').classList.contains('active') && !document.querySelector('#modal-mrbill.open, #modal-crmcall.open, #modal-crmlost.open')) render(); }, 0));

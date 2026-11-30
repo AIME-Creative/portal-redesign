@@ -10,8 +10,12 @@
    • Messages (email + SMS) go through GHL — the portal is the screen.
    • Calls: click to call on the device, then log the outcome.
    • Leads: GHL membership pipeline stages, two-way sync. Abandoned
-     sign-ups land in the Abandoned Cart stage. Lost leads are marked
-     Lost in GHL and leave the list; paying moves a lead to members.
+     sign-ups land in the Abandoned Cart stage. Automatic moves (RULES):
+     7 days in New → Hot, 14 days in Hot → Cold, 3 months in Cold →
+     Lost. "Contacted" (someone called or followed up) moves a lead to
+     Contacted, which has no timer. Lost leads are marked Lost in GHL
+     and sit in the Lost tab; paying moves a lead to members (members
+     who came from the pipeline keep fromLead for the report).
    • Billing: live from Stripe (plan, card brand + last 4 only,
      invoices); actions go through Stripe. Every admin can refund /
      cancel; every action asks first and is logged.
@@ -75,29 +79,66 @@
   /* ---------- leads (GHL membership pipeline) ---------- */
   const STAGES = ['New', 'Hot', 'Warm', 'Cold', 'Contacted', 'Abandoned Cart'];
   const SOURCES = ['Fuse 2026 interest form', 'Webinar sign-up', 'Mortgage Mornings attendee', 'Referral form', 'Website chat', 'Sign-up started'];
+  // Automatic stage moves (run by GHL workflows; the portal shows the timer).
+  const RULES = { New: { days: 7, to: 'Hot' }, Hot: { days: 14, to: 'Cold' }, Cold: { days: 90, to: 'Lost' } };
+  function moveTo(c, stage, at, by, why) {
+    if (stage === 'Lost') { c.lost = true; c.lostAt = at; c.lostBy = by; c.lostReason = why; c.stageLog.push({ at, text: `Marked lost — ${why}`, by }); return; }
+    c.stageLog.push({ at, text: `Stage: ${c.stage} → ${stage}${by === 'Automation' ? ` (${why})` : ''}`, by }); c.stage = stage; c.stageAt = at;
+  }
+  // Run the timers up to a moment in time (sample history is built this way, and again on load).
+  function runRules(c, until) {
+    let r;
+    while (!c.lost && c.kind === 'lead' && (r = RULES[c.stage]) && c.stageAt + r.days * D <= until)
+      moveTo(c, r.to, c.stageAt + r.days * D, 'Automation', r.to === 'Lost' ? 'no contact after 3 months in Cold' : `${r.days} days in ${c.stage}`);
+  }
+  const nextAuto = (c) => { const r = !c.lost && c.kind === 'lead' && RULES[c.stage]; return r ? { to: r.to, at: c.stageAt + r.days * D } : null; };
+  // name, email, starting stage, source, interest, created (days ago), last activity (hrs ago), follow-up (days from now), contacted (days ago), lost by hand [days ago, reason]
   const leadSeed = [
-    ['Jasmine Ortiz', 'jasmine@ortizhomeloans.com', 'New', 'Webinar sign-up', 'Elite', 3, null],
-    ['Kevin Brooks', 'kevin@brookslending.com', 'New', 'Fuse 2026 interest form', 'VIP', 6, 1],
-    ['Rita Moreno', 'rita@morenomortgage.com', 'New', 'Website chat', 'Premium', 20, null],
-    ['Owen Price', 'owen@pricecapital.com', 'Hot', 'Referral form', 'VIP', 26, 0],
-    ['Hannah Cole', 'hannah@colefunding.com', 'Hot', 'Mortgage Mornings attendee', 'Elite', 30, 0],
-    ['Victor Hale', 'victor@halehomeloans.com', 'Warm', 'Webinar sign-up', 'Elite', 52, 2],
-    ['Grace Lin', 'grace@linmortgage.com', 'Warm', 'Fuse 2026 interest form', 'Premium', 75, 5],
-    ['Mason Reid', 'mason@reidlending.com', 'Warm', 'Referral form', 'Elite', 96, -1],
-    ['Paula Chen', 'paula@chenfinancial.com', 'Cold', 'Website chat', 'Premium', 220, 14],
-    ['Andre Wallace', 'andre@wallaceloans.com', 'Cold', 'Mortgage Mornings attendee', 'Elite', 310, null],
-    ['Leah Russo', 'leah@russohomeloans.com', 'Contacted', 'Webinar sign-up', 'VIP', 28, 3],
-    ['Omar Haddad', 'omar@haddadmortgage.com', 'Contacted', 'Fuse 2026 interest form', 'Elite', 44, 0],
+    ['Jasmine Ortiz', 'jasmine@ortizhomeloans.com', 'New', 'Webinar sign-up', 'Elite', 0.2, 3, null],
+    ['Kevin Brooks', 'kevin@brookslending.com', 'New', 'Fuse 2026 interest form', 'VIP', 0.3, 6, 1],
+    ['Rita Moreno', 'rita@morenomortgage.com', 'New', 'Website chat', 'Premium', 5, 20, null],
+    ['Owen Price', 'owen@pricecapital.com', 'New', 'Referral form', 'VIP', 9, 26, 0],
+    ['Hannah Cole', 'hannah@colefunding.com', 'New', 'Mortgage Mornings attendee', 'Elite', 12, 30, 0],
+    ['Victor Hale', 'victor@halehomeloans.com', 'Warm', 'Webinar sign-up', 'Elite', 20, 52, 2],
+    ['Grace Lin', 'grace@linmortgage.com', 'Warm', 'Fuse 2026 interest form', 'Premium', 40, 75, 5],
+    ['Mason Reid', 'mason@reidlending.com', 'New', 'Referral form', 'Elite', 18, 96, -1],
+    ['Paula Chen', 'paula@chenfinancial.com', 'New', 'Website chat', 'Premium', 30, 220, 14],
+    ['Andre Wallace', 'andre@wallaceloans.com', 'New', 'Mortgage Mornings attendee', 'Elite', 95, 310, null],
+    ['Leah Russo', 'leah@russohomeloans.com', 'New', 'Webinar sign-up', 'VIP', 6, 28, 3, 2],
+    ['Omar Haddad', 'omar@haddadmortgage.com', 'New', 'Fuse 2026 interest form', 'Elite', 10, 44, 0, 1],
+    ['Tara Jennings', 'tara@jenningshomeloans.com', 'New', 'Webinar sign-up', 'Premium', 130, 2900, null],
+    ['Ben Fowler', 'ben@fowlerfunding.com', 'New', 'Website chat', 'Elite', 160, 3700, null],
+    ['Carla Mendes', 'carla@mendesmortgage.com', 'New', 'Fuse 2026 interest form', 'VIP', 60, 720, null, 50, [30, 'Went with another option']],
+    ['Luis Ortega', 'luis@ortegalending.com', 'New', 'Referral form', 'Elite', 45, 480, null, 40, [20, 'Too expensive']],
+    ['Dana Whitfield', 'dana@whitfieldloans.com', 'New', 'Mortgage Mornings attendee', 'Premium', 25, 240, null, null, [10, 'Bad contact info']],
   ];
-  leadSeed.forEach(([name, email, stage, source, interest, hrs, fu], i) => add({ kind: 'lead', name, email, phone: phoneFor(email), owner: team[(i + 1) % team.length],
-    stage, source, interest, created: ago(hrs + 2), last: ago(hrs), followUp: fu == null ? null : NOW + fu * D, notes: [], calls: [], messages: [], done: false,
-    stageLog: [{ at: ago(hrs + 2), text: `Created from GHL: ${source}`, by: 'GHL' }], billingLog: [] }));
+  leadSeed.forEach(([name, email, stage, source, interest, days, hrs, fu, contacted, lost], i) => {
+    const created = NOW - days * D;
+    const c = add({ kind: 'lead', name, email, phone: phoneFor(email), owner: team[(i + 1) % team.length],
+      stage, stageAt: created, source, interest, created, last: ago(hrs), followUp: fu == null ? null : NOW + fu * D, notes: [], calls: [], messages: [], done: false,
+      stageLog: [{ at: created, text: `Created from GHL: ${source}`, by: 'GHL' }], billingLog: [] });
+    if (contacted != null) { runRules(c, NOW - contacted * D); if (!c.lost) { c.contactedAt = NOW - contacted * D; c.contactedBy = c.owner; moveTo(c, 'Contacted', c.contactedAt, c.owner); } }
+    if (lost) { runRules(c, NOW - lost[0] * D); if (!c.lost) moveTo(c, 'Lost', NOW - lost[0] * D, c.owner, lost[1]); }
+  });
   // Abandoned sign-ups → Abandoned Cart stage (replaces the Abandoned carts page)
   const capHrs = (s) => (/h ago/.test(s) ? parseInt(s, 10) : s === 'Yesterday' ? 26 : /d ago/.test(s) ? parseInt(s, 10) * 24 : 48);
   abandonedCarts.forEach((a, i) => add({ kind: 'lead', name: a.name, email: a.email, phone: phoneFor(a.email), owner: team[(i + 2) % team.length],
-    stage: 'Abandoned Cart', step: a.step, cart: { plan: a.plan, billing: a.billing, amount: a.amount }, source: 'Sign-up started', interest: a.plan,
+    stage: 'Abandoned Cart', stageAt: ago(capHrs(a.captured)), step: a.step, cart: { plan: a.plan, billing: a.billing, amount: a.amount }, source: 'Sign-up started', interest: a.plan,
     created: ago(capHrs(a.captured)), last: ago(capHrs(a.captured)), followUp: null, notes: [], calls: [], messages: [], done: false,
     stageLog: [{ at: ago(capHrs(a.captured)), text: `Started sign-up (${a.plan}, ${a.billing}) — ${a.step}`, by: 'Portal' }], billingLog: [] }));
+
+  // Timers catch up to today (GHL would already have moved them).
+  contacts.forEach((c) => runRules(c, NOW));
+
+  // Members who joined in the last ~5 months came through the pipeline (for the Lead report).
+  contacts.filter((c) => c.kind === 'member' && c.m.joined && Date.parse(c.m.joined) > NOW - 150 * D && Date.parse(c.m.joined) <= NOW).forEach((c, i) => {
+    const paid = Date.parse(c.m.joined) + 14 * H, days = [3, 12, 6, 21, 9, 30, 4, 16][i % 8], created = paid - days * D;
+    const contactedAt = i % 3 === 2 ? null : created + Math.min(days - 1, 2 + (i % 4)) * D;
+    c.fromLead = { source: SOURCES[i % (SOURCES.length - 1)], created, convertedAt: paid, contactedAt };
+    c.stageLog.push({ at: created, text: `Lead created from GHL: ${c.fromLead.source}`, by: 'GHL' });
+    if (contactedAt) c.stageLog.push({ at: contactedAt, text: 'Marked contacted (moved to Contacted)', by: c.owner });
+    c.stageLog.push({ at: paid, text: `Paid in Stripe — became a ${c.m.plan} member (left the pipeline)`, by: 'Stripe' });
+  });
 
   /* ---------- sample conversations (GHL email + SMS) ---------- */
   const msg = (key, dir, channel, hrs, body, extra) => { const c = byKey[key]; if (!c) return; c.messages.push(Object.assign({ dir, channel, at: ago(hrs), body, by: dir === 'out' ? c.owner : c.name, status: 'Delivered' }, extra || {})); };
@@ -158,7 +199,7 @@
   const listeners = [];
   const changed = () => listeners.forEach((f) => { try { f(); } catch (e) { /* keep going */ } });
   const api = {
-    contacts, byKey, team, me, STAGES, SOURCES, PRICE, NOW, D, H,
+    contacts, byKey, team, me, STAGES, SOURCES, RULES, PRICE, NOW, D, H, nextAuto,
     money, fmtDay, fmtWhen, fmtStamp, esc, initials,
     get: (key) => byKey[String(key).toLowerCase()],
     memberKey: (i) => (members[i] ? members[i].email.toLowerCase() : null),
@@ -175,11 +216,13 @@
     setOwner(c, owner) { const was = c.owner; c.owner = owner; c.stageLog.push({ at: NOW, text: `Owner changed: ${was} → ${owner}`, by: me }); changed(); },
     logCall(c, outcome, notes, followUp) { c.calls.push({ at: NOW, outcome, notes, by: me, followUp }); c.last = NOW; changed(); },
     addNote(c, text, pinned) { c.notes.push({ at: NOW, text, by: me, pinned: !!pinned }); changed(); },
-    setStage(c, stage) { if (c.stage === stage) return; c.stageLog.push({ at: NOW, text: `Stage: ${c.stage} → ${stage}`, by: me }); c.stage = stage; c.last = NOW; changed(); },
-    markLost(c, reason) { c.lost = true; c.stageLog.push({ at: NOW, text: `Marked lost${reason ? ` — ${reason}` : ''}`, by: me }); changed(); },
-    reopen(c) { c.lost = false; c.stage = 'Warm'; c.stageLog.push({ at: NOW, text: 'Reopened (moved to Warm)', by: me }); changed(); },
+    setStage(c, stage) { if (c.stage === stage) return; moveTo(c, stage, NOW, me); c.last = NOW; changed(); },
+    // Someone called or followed up → Contacted (no timer there).
+    markContacted(c) { c.contactedAt = NOW; c.contactedBy = me; c.stageLog.push({ at: NOW, text: `Marked contacted${c.stage !== 'Contacted' ? ` (${c.stage} → Contacted)` : ''}`, by: me }); c.stage = 'Contacted'; c.stageAt = NOW; c.last = NOW; changed(); },
+    markLost(c, reason) { c.lost = true; c.lostAt = NOW; c.lostBy = me; c.lostReason = reason || ''; c.stageLog.push({ at: NOW, text: `Marked lost${reason ? ` — ${reason}` : ''}`, by: me }); changed(); },
+    reopen(c) { c.lost = false; c.lostAt = null; c.stage = 'New'; c.stageAt = NOW; c.stageLog.push({ at: NOW, text: 'Reopened (back to New — timers start again)', by: me }); changed(); },
     addLead(d) {
-      const c = add({ kind: 'lead', name: d.name, email: d.email, phone: d.phone || phoneFor(d.email), owner: d.owner || me, stage: d.stage || 'New', source: d.source || 'Added by hand',
+      const c = add({ kind: 'lead', name: d.name, email: d.email, phone: d.phone || phoneFor(d.email), owner: d.owner || me, stage: d.stage || 'New', stageAt: NOW, source: d.source || 'Added by hand',
         interest: d.interest || 'Premium', created: NOW, last: NOW, followUp: null, notes: [], calls: [], messages: [], done: false,
         stageLog: [{ at: NOW, text: `Added by hand (${d.stage || 'New'})`, by: me }], billingLog: [] });
       changed(); return c;

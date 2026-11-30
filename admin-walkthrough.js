@@ -60,8 +60,10 @@
       mTarget: () => document.querySelector('#mr-root .mr-actions'), title: 'The member record',
       body: 'Everything about a person on one page: <strong>Email</strong>, <strong>Text</strong>, <strong>Call</strong>, and <strong>Log a call</strong> right here; their owner on the team; and tabs for the <strong>Activity</strong> timeline, messages, requests, <strong>Membership &amp; billing</strong> (plan, card, invoices — change plan, pause, refund, cancel, send a card-update link), profile, and notes.',
       mBody: 'Everything about a person on one page: Email, Text, Call, and Log a call; their owner; and tabs for activity, messages, requests, billing, profile, and notes.' },
-    { sec: 3, page: 'leads', target: () => [document.querySelector('#ld-tabs'), document.querySelector('#view-leads .ld-toolbar')], mTarget: () => document.querySelector('#ld-tabs'), title: 'Leads',
-      body: 'The GHL membership pipeline as a list. Pick a stage tab — New, Hot, Warm, Cold, Contacted, or Abandoned Cart (people who started sign-up but didn\'t pay) — or All. <strong>Move to</strong> on a row changes the stage and updates GHL. Click a row to open their record; <strong>Lost</strong> takes them off the list. Starts on <strong>Mine</strong>.' },
+    { sec: 3, page: 'leads', prep: () => AmpCRM.showLeadPane && AmpCRM.showLeadPane('pipeline'), target: () => [document.querySelector('#ld-tabs'), document.querySelector('#view-leads .ld-toolbar')], mTarget: () => document.querySelector('#ld-tabs'), title: 'Leads',
+      body: 'The GHL membership pipeline as a list, one tab per stage. Leads move on their own: 7 days in New → Hot, 14 days in Hot → Cold, 3 months in Cold → Lost. Called or followed up? Click <strong>Contacted</strong> and they move to Contacted. <strong>Lost</strong> moves them to the Lost tab. Starts on <strong>Mine</strong>.' },
+    { sec: 3, page: 'leads', prep: () => AmpCRM.showLeadPane && AmpCRM.showLeadPane('report'), target: () => [document.querySelector('#view-leads .ld-views'), document.querySelector('#lr-tiles')], mTarget: () => document.querySelector('#lr-tiles .pr-tile:last-child'), title: 'Lead report',
+      body: 'How the pipeline is doing: leads converted to members, contacted then lost, lost without contact, and everyone <strong>not contacted yet</strong> — oldest first, with how long they\'ve been in the pipeline. A banner on the Pipeline tab flags them too.' },
     { sec: 3, page: 'members', target: navItems('groups', 'enterprise'), mTarget: '.menu-btn', title: 'Group & Enterprise memberships',
       body: '<strong>Group memberships</strong>: one person buys several memberships for others — assign each one, or transfer it to someone new. <strong>Enterprise</strong>: a company\'s whole roster, plus VIP / Elite seats, FUSE tickets, Ascent seats, and podcast appearances to grant and reassign. Their members also show on the Members list, tagged Group or Enterprise.',
       mBody: 'In the ☰ menu under Members: <strong>Group memberships</strong> (one buyer, several memberships to assign or transfer) and <strong>Enterprise</strong> (a company roster plus seats and tickets to grant and reassign).' },
@@ -124,6 +126,7 @@
       if (!active('request-detail') || !body || !body.textContent.includes(id)) AmpAdminRequests.open(id);
     } else if (s.open) { if (!active(s.page)) s.open(); }   // pages that show one record (e.g. a member)
     else if (s.page && !active(s.page)) navigate(s.page);
+    if (s.prep) s.prep();   // e.g. pick a tab on the page
   }
 
   const tour = AmpTourEngine({
