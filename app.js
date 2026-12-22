@@ -819,7 +819,7 @@ function renderRenewalTerms(){
     <h3>Your membership renews automatically every month.</h3>
     <p>Today you'll be charged <strong>${price}</strong>. You'll be charged <strong>${price}</strong> on the same day every month until you cancel.</p>
     <p>Cancel anytime at ${where}, or email ${mail}. Your membership stays active through the month you've paid for, and you won't be charged again.</p>`;
-  document.getElementById('su-consent-text').textContent = `I understand my AIME membership renews automatically at ${price} per ${annual?'year':'month'} and the card I use today will be charged each renewal until I cancel. I can cancel anytime before my renewal date.`;
+  document.getElementById('su-consent-text').innerHTML = `I agree to the <a class="link-pink">membership agreement</a> and understand my AIME membership renews automatically at ${price} per ${annual?'year':'month'} and the card I use today will be charged each renewal until I cancel. I can cancel anytime before my renewal date.`;
   syncPayButton();
 }
 function resetRenewalConsent(){ const c = document.getElementById('su-consent'); if(c) c.checked = false; }
