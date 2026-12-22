@@ -831,6 +831,7 @@
         <div class="field"><label>Phone <span class="req">*</span></label><input class="input" id="su-phone" placeholder="(555) 000-0000"></div>
         <div class="field"><label>Create password <span class="req">*</span></label><input class="input" type="password" placeholder="••••••••"></div>
       </div>
+      <div class="field"><label for="su-nmls">NMLS number <span class="su-opt">(optional)</span></label><input class="input" id="su-nmls" inputmode="numeric" maxlength="10" placeholder="e.g. 123456"></div>
       <div class="capture-hint" id="su-capture-hint" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
         Saved — we'll hold your spot. Finish below to activate your membership.
@@ -839,15 +840,19 @@
       <div class="form-section-label plan-head">
         Choose your plan
         <span class="billing-toggle">
-          <button class="bt-opt active" data-cycle="annual">Annual <span class="save">Save 20%</span></button>
+          <button class="bt-opt active" data-cycle="annual">Annual <span class="save">Save 16%</span></button>
           <button class="bt-opt" data-cycle="monthly">Monthly</button>
         </span>
       </div>
       <div class="plan-grid" id="plan-grid"></div>
 
-      <label class="terms-check"><input type="checkbox" id="su-terms" checked> I agree to the <a class="link-pink">membership agreement</a> and authorize recurring billing.</label>
+      <label class="terms-check"><input type="checkbox" id="su-terms" checked> <span>I agree to the <a class="link-pink">membership agreement</a>.</span></label>
 
-      <button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" data-action="signup-pay">Sign Up &amp; Pay <span id="su-amount">$199.00</span></button>
+      <div class="renewal-box" id="su-renewal"></div>
+      <label class="terms-check renewal-consent"><input type="checkbox" id="su-consent" required autocomplete="off"> <span><span id="su-consent-text"></span> <span class="req">*</span></span></label>
+
+      <button class="btn btn-primary btn-block btn-lg" id="su-pay" style="margin-top:18px" data-action="signup-pay" aria-describedby="su-pay-note" disabled><span>Pay <span id="su-amount">$297.00</span> and Start My Membership</span></button>
+      <p class="su-pay-note" id="su-pay-note">Check the box above to continue.</p>
       <div class="auth-divider"><span>Already a member?</span></div>
       <button class="btn btn-outline btn-block" data-auth="login">Log in instead</button>
     </div>
@@ -864,8 +869,8 @@
       <button class="modal-close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="stripe-body">
-      <div class="stripe-amount" id="stripe-amount">$199.00</div>
-      <div class="stripe-plan" id="stripe-plan">Elite membership · billed annually</div>
+      <div class="stripe-amount" id="stripe-amount">$297.00</div>
+      <div class="stripe-plan" id="stripe-plan">Accelerator membership · billed annually</div>
 
       <div class="field"><label>Email</label><input class="input" id="stripe-email" type="email" placeholder="you@company.com"></div>
       <div class="field"><label>Card information</label>
@@ -879,7 +884,7 @@
         <div class="field"><label>Country</label><select class="select"><option>United States</option><option>Canada</option></select></div>
         <div class="field"><label>ZIP</label><input class="input" placeholder="21811"></div>
       </div>
-      <button class="btn btn-primary btn-block btn-lg" data-action="stripe-pay">Pay <span id="stripe-btn-amount">$199.00</span></button>
+      <button class="btn btn-primary btn-block btn-lg" data-action="stripe-pay">Pay <span id="stripe-btn-amount">$297.00</span></button>
       <div class="stripe-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg> Secured by Stripe · this is a demo, no real charge</div>
     </div>
   </div>

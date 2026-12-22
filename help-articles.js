@@ -234,6 +234,7 @@ window.HELP_ARTICLES = [
     actions: [{ label: 'Buy escalations', attr: 'data-modal="escalations"' }],
     body: `
       <ul>
+        <li><strong>Accelerator</strong> — 4 escalations</li>
         <li><strong>Premium</strong> — 1 escalation per month</li>
         <li><strong>Elite</strong> — 6 escalations per month</li>
         <li><strong>VIP</strong> — unlimited</li>
@@ -373,7 +374,9 @@ window.HELP_ARTICLES = [
         <li>Go to <strong>Settings → Membership &amp; Billing</strong> (or click your name, then <strong>Manage membership</strong>).</li>
         <li>Choose a new plan or billing cycle.</li>
         <li>Upgrades are prorated — your billing date moves to the upgrade date.</li>
-      </ol>` },
+      </ol>
+      <p>New members choose <strong>Accelerator</strong> or <strong>VIP</strong>, billed yearly or monthly. Memberships renew automatically using the card on file until you cancel.</p>
+      <div class="kb-tip"><strong>Don't want to renew?</strong> Go to <strong>Settings → Membership &amp; Billing → Cancel membership</strong> before your renewal date, or email brokermembership@aimegroup.com. Your membership stays active through the time you've paid for. Payments aren't refundable unless you were charged in error.</div>` },
 
   { slug: 'payment-method', title: 'Updating your payment card', category: 'billing',
     summary: 'Change the card on file for your membership.',
@@ -428,7 +431,7 @@ window.HELP_ARTICLES = [
         <li><strong>Which states:</strong> the <strong>State licenses</strong> on your profile. Keep them current in <strong>Settings → Profile</strong>.</li>
         <li>Opt in or out any time in <strong>Settings → Notifications &amp; app → Subscriptions</strong>, under Loan referrals.</li>
       </ul>
-      <div class="kb-tip"><strong>On Premium?</strong> Loan referrals are included with Elite and VIP. See <strong>Settings → Membership &amp; Billing</strong> to upgrade.</div>` },
+      <div class="kb-tip"><strong>On Accelerator or Premium?</strong> Loan referrals are included with Elite and VIP. See <strong>Settings → Membership &amp; Billing</strong> to upgrade.</div>` },
 
   { slug: 'reset-password', audience: 'all', title: 'Changing your email or password', category: 'account',
     summary: 'Update your login email or reset a forgotten password.',

@@ -655,7 +655,7 @@ button.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); bord
 .bt-opt.active { background:var(--navy); color:#fff; }
 .bt-opt .save { font-size:10px; background:var(--cyan); color:#fff; padding:1px 6px; border-radius:20px; }
 .bt-opt.active .save { background:var(--pink); }
-.plan-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.plan-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
 .plan-card { position:relative; text-align:left; background:#fff; border:2px solid var(--line); border-radius:16px; padding:20px 18px; transition:.15s; cursor:pointer; display:flex; flex-direction:column; }
 .plan-card:hover { border-color:var(--cyan); }
 .plan-card.selected { border-color:var(--pink); box-shadow:0 8px 22px rgba(221,25,105,.14); }
@@ -673,6 +673,16 @@ button.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); bord
 .terms-check { display:flex; align-items:flex-start; gap:9px; font-size:12.5px; color:var(--ink-soft); margin-top:18px; line-height:1.5; }
 .terms-check input { width:17px; height:17px; accent-color:var(--pink); flex:0 0 17px; margin-top:1px; }
 .btn-lg { height:50px; font-size:15px; }
+.su-opt { color:var(--muted); font-weight:500; }
+.renewal-box { margin-top:18px; padding:16px 18px; background:var(--surface-alt); border:1px solid var(--line); border-radius:12px; }
+.renewal-box h3 { font-size:15px; font-weight:700; color:var(--navy); margin:0 0 6px; }
+.renewal-box p { font-size:13.5px; line-height:1.55; color:var(--ink-soft); margin:0 0 8px; overflow-wrap:anywhere; }
+.renewal-box p:last-child { margin-bottom:0; }
+.renewal-consent { font-size:13.5px; color:var(--ink); cursor:pointer; }
+.renewal-consent .req { color:var(--pink); }
+#su-pay { height:auto; min-height:50px; padding-top:10px; padding-bottom:10px; white-space:normal; }
+#su-pay:disabled { background:#c9cfdb; color:#4a5470; box-shadow:none; cursor:not-allowed; transform:none; }
+.su-pay-note { text-align:center; font-size:12.5px; color:var(--muted); margin:8px 0 0; }
 
 /* ============================================================
    FAKE STRIPE CHECKOUT

@@ -748,6 +748,7 @@ function switchAuthPanel(name){
   document.querySelector('#auth-screen .auth-wrap')?.scrollTo?.(0,0);
 }
 function openAuth(panel){
+  resetRenewalConsent(); syncPayButton();
   switchAuthPanel(panel || 'login');
   document.getElementById('auth-screen').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -759,19 +760,18 @@ function closeAuth(){
 }
 
 /* ---------- Sign up: membership tiers, lead capture, fake Stripe ---------- */
+// The two memberships sold to new members. Existing Premium / Elite members are not handled here.
 const tiers = [
-  { key:'premium', name:'Premium', monthly:19, annual:199, popular:true, blurb:'For growing brokers ready to scale.',
-    features:['Direct access to 30+ wholesale lenders','Full Market vendor discounts','All resources, webinars & trainings','1 loan escalation / month','FUSE 2026 ticket included'] },
-  { key:'elite', name:'Elite', monthly:69, annual:699, blurb:'For established teams that want more.',
-    features:['Everything in Premium','Priority lender connections','6 loan escalations / month','Dedicated success manager','VIP FUSE seating'] },
-  { key:'vip', name:'VIP', monthly:169, annual:1699, blurb:'For top-producing brokerages.',
-    features:['Everything in Elite','Unlimited loan escalations','1:1 quarterly business strategy','Speaking & feature opportunities','Concierge support'] },
+  { key:'accelerator', name:'Accelerator', monthly:29.70, annual:297, blurb:'For brokers ready to grow with AIME behind them.',
+    features:['Direct access to 30+ wholesale lenders','Full Market vendor discounts','All resources, webinars & trainings','4 loan escalations','20% off AIME products & services'] },
+  { key:'vip', name:'VIP', monthly:199.99, annual:1999.99, blurb:'For top-producing brokerages.',
+    features:['Everything in Accelerator','Unlimited loan escalations','30% off AIME products & services','Loan referrals from AIME','Dedicated success manager & concierge support','1:1 quarterly business strategy','VIP FUSE seating','Speaking & feature opportunities'] },
 ];
-let selectedTier = 'premium';
+let selectedTier = 'accelerator';
 let billingCycle = 'annual';
 let leadCaptured = false;
 
-const money = (n) => '$' + Number(n).toFixed(2);
+const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
 const currentTier = () => tiers.find(t=>t.key===selectedTier);
 const tierPrice = (t) => billingCycle==='annual' ? t.annual : t.monthly;
 
@@ -789,8 +789,9 @@ function renderPlans(){
     </button>`).join('');
   updateAmount();
 }
-function selectPlan(key){ selectedTier = key; renderPlans(); }
+function selectPlan(key){ if(key!==selectedTier) resetRenewalConsent(); selectedTier = key; renderPlans(); }
 function setCycle(c){
+  if(c!==billingCycle) resetRenewalConsent();
   billingCycle = c;
   document.querySelectorAll('.bt-opt').forEach(b=>b.classList.toggle('active', b.dataset.cycle===c));
   renderPlans();
@@ -798,6 +799,34 @@ function setCycle(c){
 function updateAmount(){
   const amt = money(tierPrice(currentTier()));
   const el = document.getElementById('su-amount'); if(el) el.textContent = amt;
+  renderRenewalTerms();
+}
+
+/* Auto-renewal terms + required consent. The box always starts unchecked, and the pay button stays
+   disabled until it's checked. Changing plan or billing cycle unchecks it, because the terms changed. */
+function renderRenewalTerms(){
+  const box = document.getElementById('su-renewal'); if(!box) return;
+  const t = currentTier(), price = money(tierPrice(t)), annual = billingCycle==='annual';
+  const renews = new Date(); renews.setFullYear(renews.getFullYear() + 1);
+  const date = renews.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+  const where = '<strong>AIME Member Portal → Settings → Membership &amp; Billing → Cancel membership</strong>';
+  const mail = '<a class="link-pink" href="mailto:brokermembership@aimegroup.com">brokermembership@aimegroup.com</a>';
+  box.innerHTML = annual ? `
+    <h3>Your membership renews automatically.</h3>
+    <p>Today you'll be charged <strong>${price}</strong> for one year of AIME ${t.name}. Your membership renews automatically every year on <strong>${date}</strong>, and we'll charge the card you use today until you cancel.</p>
+    <p>We'll email you a reminder before you're charged. If the price ever changes, you'll hear from us at least 30 days before your renewal.</p>
+    <p>Cancel anytime before your renewal date at ${where}, or email ${mail}, and you won't be charged again. Payments are not refundable unless you were charged in error.</p>` : `
+    <h3>Your membership renews automatically every month.</h3>
+    <p>Today you'll be charged <strong>${price}</strong>. You'll be charged <strong>${price}</strong> on the same day every month until you cancel.</p>
+    <p>Cancel anytime at ${where}, or email ${mail}. Your membership stays active through the month you've paid for, and you won't be charged again.</p>`;
+  document.getElementById('su-consent-text').textContent = `I understand my AIME membership renews automatically at ${price} per ${annual?'year':'month'} and the card I use today will be charged each renewal until I cancel. I can cancel anytime before my renewal date.`;
+  syncPayButton();
+}
+function resetRenewalConsent(){ const c = document.getElementById('su-consent'); if(c) c.checked = false; }
+function syncPayButton(){
+  const ok = !!document.getElementById('su-consent')?.checked;
+  const btn = document.getElementById('su-pay'); if(btn) btn.disabled = !ok;
+  const note = document.getElementById('su-pay-note'); if(note) note.hidden = ok;
 }
 
 /* Lead / abandoned-cart capture — fires BEFORE payment so contact info is saved
@@ -907,6 +936,8 @@ document.addEventListener('click', e=>{
 
 // Capture lead on email blur (silent abandoned-cart capture)
 document.getElementById('su-email')?.addEventListener('blur', ()=>captureLead(false));
+document.getElementById('su-consent')?.addEventListener('change', syncPayButton);
+document.getElementById('su-nmls')?.addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,''); });
 
 // Close notifications when clicking outside
 document.addEventListener('click', e=>{
