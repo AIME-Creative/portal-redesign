@@ -764,7 +764,7 @@ function closeAuth(){
 const tiers = [
   { key:'accelerator', name:'Accelerator', monthly:29.70, annual:297, blurb:'For brokers ready to grow with AIME behind them.',
     features:['Direct access to 30+ wholesale lenders','Full Market vendor discounts','All resources, webinars & trainings','4 loan escalations','20% off AIME products & services'] },
-  { key:'vip', name:'VIP', monthly:199.99, annual:1999.99, blurb:'For top-producing brokerages.',
+  { key:'vip', name:'VIP', monthly:199.99, annual:1999, blurb:'For top-producing brokerages.',
     features:['Everything in Accelerator','Unlimited loan escalations','30% off AIME products & services','Loan referrals from AIME','Dedicated success manager & concierge support','1:1 quarterly business strategy','VIP FUSE seating','Speaking & feature opportunities'] },
 ];
 let selectedTier = 'accelerator';
