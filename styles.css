@@ -473,15 +473,13 @@ button.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); bord
    ============================================================ */
 .auth-screen {
   position: fixed; inset: 0; z-index: 300; display: none;
-  align-items: center; justify-content: center; padding: 28px 20px; overflow-y: auto;
-  background: linear-gradient(135deg, #021649 0%, #0a2466 45%, #1893b1 130%);
+  align-items: flex-start; justify-content: center; padding: 28px 20px; overflow-x: hidden; overflow-y: auto;
+  /* the pink glow is part of the background, so it can't make the screen scroll sideways */
+  background: radial-gradient(circle 297px at calc(100% - 90px) 90px, rgba(221,25,105,.4), transparent 70%),
+    linear-gradient(135deg, #021649 0%, #0a2466 45%, #1893b1 130%);
 }
 .auth-screen.open { display: flex; }
-.auth-screen::before {
-  content:""; position:absolute; right:-120px; top:-120px; width:420px; height:420px;
-  background: radial-gradient(circle, rgba(221,25,105,.4), transparent 70%); border-radius:50%;
-}
-.auth-wrap { width: 100%; max-width: 430px; position: relative; z-index: 1; }
+.auth-wrap { margin: auto; /* centers when it fits; never clips the top when the form is taller than the screen */ width: 100%; max-width: 430px; position: relative; z-index: 1; }
 .auth-logo { text-align: center; margin-bottom: 26px; }
 .auth-logo img { width: 150px; height: auto; display: inline-block; }
 .auth-card {
@@ -807,7 +805,7 @@ button.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); bord
 
 /* Responsive */
 @media (max-width: 1080px){
-  .dash-grid{ grid-template-columns:1fr; }
+  .dash-grid{ grid-template-columns:minmax(0,1fr); }
   .stat-row{ grid-template-columns: repeat(2,1fr); }
   .qa-grid{ grid-template-columns:1fr; }
   .auth-screen.wide .auth-wrap{ max-width:560px; }

@@ -745,7 +745,7 @@ function isAuthOpen(){ return document.getElementById('auth-screen')?.classList.
 function switchAuthPanel(name){
   document.querySelectorAll('.auth-panel').forEach(p=>p.classList.toggle('active', p.id==='auth-'+name));
   document.getElementById('auth-screen').classList.toggle('wide', name==='signup');
-  document.querySelector('#auth-screen .auth-wrap')?.scrollTo?.(0,0);
+  document.getElementById('auth-screen').scrollTop = 0;
 }
 function openAuth(panel){
   resetRenewalConsent(); syncPayButton();
@@ -818,6 +818,7 @@ function renderRenewalTerms(){
     <p>Cancel anytime before your renewal date at ${where}, or email ${mail}, and you won't be charged again. Payments are not refundable unless you were charged in error.</p>` : `
     <h3>Your membership renews automatically every month.</h3>
     <p>Today you'll be charged <strong>${price}</strong>. You'll be charged <strong>${price}</strong> on the same day every month until you cancel.</p>
+    <p>We'll email you a reminder before you're charged. If the price ever changes, you'll hear from us at least 30 days before your renewal.</p>
     <p>Cancel anytime at ${where}, or email ${mail}. Your membership stays active through the month you've paid for, and you won't be charged again.</p>`;
   document.getElementById('su-consent-text').innerHTML = `I agree to the <a class="link-pink">membership agreement</a> and understand my AIME membership renews automatically at ${price} per ${annual?'year':'month'} and the card I use today will be charged each renewal until I cancel. I can cancel anytime before my renewal date.`;
   syncPayButton();
