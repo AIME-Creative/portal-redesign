@@ -37,7 +37,7 @@
   const me = currentAdmin.name;
 
   /* ---------- prices (Stripe) ---------- */
-  const PRICE = { Premium: { Monthly: 19.99, Annual: 199 }, Elite: { Monthly: 69.99, Annual: 699 }, VIP: { Monthly: 199.99, Annual: 1699 } };
+  const PRICE = { Premium: { Monthly: 19.99, Annual: 199 }, Elite: { Monthly: 69.99, Annual: 699 }, VIP: { Monthly: 199.99, Annual: 1999 } };
   const money = (n) => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
   const fmtDay = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const fmtWhen = (t) => {

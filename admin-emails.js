@@ -65,7 +65,7 @@
   const priya = P('Priya Nair', 'priya@nairhomeloans.com', { plan: 'Elite', amount: '$69.99/mo', renews: 'Jul 19, 2026' });
   const tom = P('Tom Becker', 'tom@beckerfinancial.com', { plan: 'Premium', amount: '$19.99/mo', renews: 'Jul 17, 2026' });
   const rachel = P('Rachel Stone', 'rachel@stonemortgage.com', { plan: 'Elite', amount: '$699/yr', renews: 'May 24, 2027' });
-  const maria = P('Maria Chen', 'maria.chen@brightpathmtg.com', { plan: 'VIP', amount: '$1,699/yr', renews: 'Jun 22, 2027' });
+  const maria = P('Maria Chen', 'maria.chen@brightpathmtg.com', { plan: 'VIP', amount: '$1,999/yr', renews: 'Jun 22, 2027' });
   const darnell = P('Darnell Ross', 'dross@summitlending.com', { plan: 'Premium', amount: '$19.99/mo', renews: 'Jul 21, 2026' });
   const greg = P('Greg Mason', 'greg@masonlending.com', { plan: 'Elite', amount: '$69.99/mo', renews: 'Jul 2, 2026' });
   const tina = P('Tina Alvarez', 'tina@alvarezhomeloans.com', { plan: 'Premium', amount: '$19.99/mo', renews: 'Jul 5, 2026' });

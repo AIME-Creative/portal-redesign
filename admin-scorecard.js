@@ -34,8 +34,8 @@
   const TIERS = [
     { tier: 'Premium', members: 920, yoy: 19.8, dues: 190440, duesYoy: 22.1, per: 207, monthly: 12.4 },
     { tier: 'Elite', members: 160, yoy: -6.2, dues: 112160, duesYoy: -5.0, per: 701, monthly: 7.2 },
-    { tier: 'VIP', members: 131, yoy: 41.9, dues: 222569, duesYoy: 38.6, per: 1699, monthly: 9.8 },
-    { tier: 'All', members: 1210, yoy: 18.4, dues: 525169, duesYoy: 21.2, per: 434, monthly: 11.6 },
+    { tier: 'VIP', members: 131, yoy: 41.9, dues: 261869, duesYoy: 38.6, per: 1999, monthly: 9.8 },
+    { tier: 'All', members: 1210, yoy: 18.4, dues: 564469, duesYoy: 21.9, per: 467, monthly: 11.6 },
   ];
   // Sign-ups (moved here from Analytics → Overview). Made-up sample numbers; Paid = last month's joined (74).
   const SIGNUP_FUNNEL = [
@@ -47,9 +47,9 @@
     { name: 'Email', sub: '12%', val: 9 }, { name: 'Partner co-marketing', sub: '10%', val: 8 },
   ];
   const RENEW = [
-    { m: 'Nov 2026', n: 18, dues: 11920, p: 14, e: 2, v: 2 }, { m: 'Dec 2026', n: 121, dues: 78410, p: 58, e: 38, v: 25 },
-    { m: 'Jan 2027', n: 268, dues: 101330, p: 206, e: 44, v: 18 }, { m: 'Feb 2027', n: 24, dues: 8610, p: 21, e: 2, v: 1 },
-    { m: 'Mar 2027', n: 33, dues: 11870, p: 29, e: 2, v: 2 }, { m: 'Apr 2027', n: 31, dues: 15960, p: 24, e: 3, v: 4 },
+    { m: 'Nov 2026', n: 18, dues: 12520, p: 14, e: 2, v: 2 }, { m: 'Dec 2026', n: 121, dues: 85910, p: 58, e: 38, v: 25 },
+    { m: 'Jan 2027', n: 268, dues: 106730, p: 206, e: 44, v: 18 }, { m: 'Feb 2027', n: 24, dues: 8910, p: 21, e: 2, v: 1 },
+    { m: 'Mar 2027', n: 33, dues: 12470, p: 29, e: 2, v: 2 }, { m: 'Apr 2027', n: 31, dues: 17160, p: 24, e: 3, v: 4 },
   ];
   const ACTIVE = [['Dec 25', 74], ['Jan 26', 101], ['Feb 26', 77], ['Mar 26', 90], ['Apr 26', 84], ['May 26', 118], ['Jun 26', 126], ['Jul 26', 155], ['Aug 26', 462], ['Sep 26', 401], ['Oct 26', 158], ['Nov 26', 19]];
   const REQUESTS = [['Nov 2026', 1, 1, 2, 6], ['Oct 2026', 5, 13, 33, 68], ['Sep 2026', 6, 22, 55, 139], ['Aug 2026', 9, 26, 58, 137], ['Jul 2026', 7, 11, 23, 126], ['Jun 2026', 7, 10, 15, 114],
@@ -123,8 +123,8 @@
       <span class="sc-updated">${svg('<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/>')} Updated when opened</span></div>
     <div class="sc-nums">
       ${num('paying', '1,210', 'Paying members', '<span class="sc-up">+18.4%</span> vs a year ago')}
-      ${num('dues', '$525.2K', 'Annual dues (members\' current plans, annualized)', '<span class="sc-up">+21.2%</span> vs a year ago')}
-      ${num('per', '$434', 'Dues per member', 'A year ago: $418')}
+      ${num('dues', '$564.5K', 'Annual dues (members\' current plans, annualized)', '<span class="sc-up">+21.9%</span> vs a year ago')}
+      ${num('per', '$467', 'Dues per member', 'A year ago: $453')}
       ${num('goal', '790', 'Members still needed for the goal', 'Need +66/mo · pace +16.5/mo')}
     </div>
     <h2 class="sc-h">Growth and retention</h2>

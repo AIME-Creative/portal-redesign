@@ -281,16 +281,16 @@ const revenueTrend = [ // MRR by month
 ];
 const subscriptions = [
   { member:"Kyle Lord", email:"kyle@aimegroup.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Active", next:"Jan 14, 2027" },
-  { member:"Maria Chen", email:"maria.chen@brightpathmtg.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", status:"Active", next:"Jun 22, 2027" },
+  { member:"Maria Chen", email:"maria.chen@brightpathmtg.com", plan:"VIP", billing:"Annual", amount:"$1,999/yr", status:"Active", next:"Jun 22, 2027" },
   { member:"Darnell Ross", email:"dross@summitlending.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Active", next:"Jul 21, 2026" },
   { member:"Priya Nair", email:"priya@nairhomeloans.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Past due", next:"Jun 19, 2026" },
   { member:"Tom Becker", email:"tom@beckerfinancial.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Past due", next:"Jun 17, 2026" },
-  { member:"Alicia Gomez", email:"alicia.gomez@lendwell.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", status:"Active", next:"Jun 14, 2027" },
+  { member:"Alicia Gomez", email:"alicia.gomez@lendwell.com", plan:"VIP", billing:"Annual", amount:"$1,999/yr", status:"Active", next:"Jun 14, 2027" },
   { member:"Sam Whitfield", email:"sam@whitfieldmortgage.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Cancelling", next:"Jun 11, 2027" },
   { member:"Janet Park", email:"jpark@parklending.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Active", next:"Jul 9, 2026" },
   { member:"Carlos Diaz", email:"carlos@diazcapital.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Cancelling", next:"Jul 5, 2026" },
   { member:"Beth Coleman", email:"beth@colemanloans.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Canceled", next:"—" },
-  { member:"Ahmed Sayed", email:"ahmed@sayedhomeloans.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", status:"Active", next:"May 28, 2027" },
+  { member:"Ahmed Sayed", email:"ahmed@sayedhomeloans.com", plan:"VIP", billing:"Annual", amount:"$1,999/yr", status:"Active", next:"May 28, 2027" },
   { member:"Rachel Stone", email:"rachel@stonemortgage.com", plan:"Elite", billing:"Annual", amount:"$699/yr", status:"Past due", next:"May 24, 2026" },
   { member:"Greg Mason", email:"greg@masonlending.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", status:"Trialing", next:"Trial ends Jul 2", role:"Loan Officer", state:"MN", licensed:["MN","WI"], joined:"Jun 25, 2026" },
   { member:"Tina Alvarez", email:"tina@alvarezhomeloans.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", status:"Trialing", next:"Trial ends Jul 5", role:"Loan Officer", state:"FL", licensed:["FL"], joined:"Jun 24, 2026" },
@@ -308,7 +308,7 @@ subscriptions.slice().reverse().forEach(s => {
 /* ---------- Abandoned carts (contact captured before checkout completed) ---------- */
 const abandonedCarts = [
   { name:"Brandon Mills", email:"brandon@millsmortgage.com", plan:"Elite", billing:"Monthly", amount:"$69.99/mo", step:"Checkout started", captured:"2h ago" },
-  { name:"Nina Patel", email:"nina@patellending.com", plan:"VIP", billing:"Annual", amount:"$1,699/yr", step:"Contact captured", captured:"5h ago" },
+  { name:"Nina Patel", email:"nina@patellending.com", plan:"VIP", billing:"Annual", amount:"$1,999/yr", step:"Contact captured", captured:"5h ago" },
   { name:"Derek Stone", email:"derek@stonecapital.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", step:"Payment failed", captured:"Yesterday" },
   { name:"Olivia Reed", email:"olivia@reedhomeloans.com", plan:"Elite", billing:"Annual", amount:"$699/yr", step:"Checkout started", captured:"Yesterday" },
   { name:"Marcus Lee", email:"marcus@leefinancial.com", plan:"Premium", billing:"Monthly", amount:"$19.99/mo", step:"Contact captured", captured:"2d ago" },

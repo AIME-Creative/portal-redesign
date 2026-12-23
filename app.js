@@ -212,7 +212,7 @@ const memberTier = ['Premium','Elite','VIP'].includes(PROTO_VIEW) ? PROTO_VIEW :
 const TIER_INFO = {
   Premium: { price:'$199 / year',   esc:'1 of 1',    count:'1', bar:100 },
   Elite:   { price:'$699 / year',   esc:'5 of 6',    count:'5', bar:83 },
-  VIP:     { price:'$1,699 / year', esc:'Unlimited', count:'∞', bar:100 },
+  VIP:     { price:'$1,999 / year', esc:'Unlimited', count:'∞', bar:100 },
 };
 document.querySelectorAll('[data-tier-label]').forEach(el => {
   const k = el.dataset.tierLabel, info = TIER_INFO[memberTier];
